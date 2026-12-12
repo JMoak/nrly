@@ -41,7 +41,7 @@ from nrly.study_contracts import (
 IDENTITY = ModelIdentity(
     backend="tiny", model_id="nrly/tiny-sum-v1", revision="1", fingerprint="f" * 64
 )
-RULE = {"resamples": 1000}
+RULE = {"schema_version": "nrly-inference/1", "resamples": 1000}
 CONTROL_PARITY = "candidate did not improve targets beyond every registered control"
 Passing = Callable[[str, int], set[str]]
 Arms = list[tuple[str, RunRecord]]
@@ -415,6 +415,7 @@ def arms(
                 samples,
                 generation=study_arm_generation(spec, name, seed),
                 identifier=arm,
+                budget=spec.run_budget,
             )
             result.append((arm, run))
     return result
@@ -489,7 +490,13 @@ def test_one_flipped_regression_case_among_many_is_not_a_regression() -> None:
     assert assess_study_arms(counted, arms(counted, one_flip(counted))).verdict == "regressed"
 
     registered = study(
-        targets=12, regressions=40, inference={"resamples": 2000, "regression_margin": 0.1}
+        targets=12,
+        regressions=40,
+        inference={
+            "schema_version": "nrly-inference/1",
+            "resamples": 2000,
+            "regression_margin": 0.1,
+        },
     )
     report = assess_study_arms(registered, arms(registered, one_flip(registered)))
     assert report.comparisons[0].regressed_regressions == 1
@@ -501,7 +508,11 @@ def test_one_flipped_regression_case_among_many_is_not_a_regression() -> None:
     assert report.recommendation == "candidate_supported"
 
     # A tighter registered margin withholds support, but one flip is still not a regression.
-    strict = study(targets=12, regressions=40, inference={"resamples": 2000})
+    strict = study(
+        targets=12,
+        regressions=40,
+        inference={"schema_version": "nrly-inference/1", "resamples": 2000},
+    )
     report = assess_study_arms(strict, arms(strict, one_flip(strict)))
     assert report.verdict == "inconclusive"
     assert report.recommendation == "retain_original"
@@ -751,10 +762,13 @@ def tiny_study(**updates: object) -> StudySpec:
     return StudySpec.model_validate(data)
 
 
+@pytest.mark.parametrize("version", ["nrly-inference/1", "nrly-inference/2"])
 def test_generation_comparator_runs_end_to_end_in_a_schema_three_fixture_study(
-    tmp_path: Path,
+    tmp_path: Path, version: str,
 ) -> None:
-    spec = tiny_study()
+    spec = tiny_study(inference={**RULE, "schema_version": version})
+    current = version == "nrly-inference/2"
+    expected_verdict = "inconclusive" if current else "observed_improvement"
     registered = GenerationSpec(max_new_tokens=48, repetition_penalty=1.1, seed=7)
     original = GenerationSpec(seed=7)
     with Runner(tmp_path) as runner:
@@ -780,7 +794,7 @@ def test_generation_comparator_runs_end_to_end_in_a_schema_three_fixture_study(
                 "candidate@seed=7",
             ]
             assert (assessment.verdict, assessment.scope) == (
-                "observed_improvement",
+                expected_verdict,
                 "engineering_fixture",
             )
             assert assessment.scorer_version == "nrly-scorers/3"
@@ -789,7 +803,7 @@ def test_generation_comparator_runs_end_to_end_in_a_schema_three_fixture_study(
                 "no_op",
                 "comparator:decoding",
             ]
-            assert all(pair.target_superior for pair in assessment.inference)
+            assert all(pair.target_superior == (not current) for pair in assessment.inference)
             assert all(pair.target.cases == 6 for pair in assessment.inference)
             assert [(arm.target_passed, arm.finished) for arm in assessment.arms] == [
                 (0, 12),
@@ -831,11 +845,12 @@ def test_generation_comparator_runs_end_to_end_in_a_schema_three_fixture_study(
             result = final.final_result
             assert result is not None
             assert (result.verdict, result.recommendation, result.scope) == (
-                "observed_improvement",
-                "candidate_supported",
+                expected_verdict,
+                "retain_original" if current else "candidate_supported",
                 "engineering_fixture",
             )
-            assert len(result.inference) == 3 and result.issues == []
+            assert len(result.inference) == 3
+            assert bool(result.issues) == current
             assert final.usage.runs == 8 and final.usage.attempts == 1
             sealed_runs = [
                 run

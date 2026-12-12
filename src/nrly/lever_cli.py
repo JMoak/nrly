@@ -21,17 +21,23 @@ def register_lever_commands(commands: Any) -> None:
     dial = actions.add_parser("dial", help="measure strengths on development cases")
     dial.add_argument("entry")
     dial.add_argument("request", type=Path)
+    dial.add_argument(
+        "--dry-run", action="store_true", help="estimate work without loading a model"
+    )
     nominate = actions.add_parser(
         "nominate", help="operator override: choose a tested strength the dial did not"
     )
     nominate.add_argument("entry")
     nominate.add_argument("strength", type=float)
     referee = actions.add_parser(
-        "referee", help="operator-only: held-out study that inks or strikes the lever"
+        "referee", help="operator-only: record held-out evidence and assess the lever"
     )
     referee.add_argument("entry")
     referee.add_argument("request", type=Path)
     referee.add_argument("holdout", type=Path)
+    referee.add_argument(
+        "--dry-run", action="store_true", help="estimate work without sealing a holdout"
+    )
     referee.add_argument(
         "--replication", action="store_true", help="repeat an existing verdict on this runtime"
     )
@@ -42,10 +48,28 @@ def register_lever_commands(commands: Any) -> None:
     legend.add_argument("--local-file", type=Path, help="read a local dictionary file")
     for name in ("show", "history"):
         actions.add_parser(name).add_argument("entry")
+    assessment = actions.add_parser(
+        "assess", help="derive current standing without rewriting evidence"
+    )
+    assessment.add_argument("entry")
+    assessment.add_argument("--export", type=Path, help="write a separate immutable assessment")
     listing = actions.add_parser("list", help="latest revision of every lever")
     listing.add_argument("--weights", help="only levers for this base weights digest")
     listing.add_argument("--behavior")
-    listing.add_argument("--status", choices=["pencil", "inked", "struck"])
+    listing.add_argument(
+        "--status", choices=["pencil", "inked", "struck"], help="filter historical marks"
+    )
+    listing.add_argument(
+        "--standing",
+        choices=[
+            "unassessed",
+            "inconclusive",
+            "supported",
+            "contested",
+            "contradicted",
+            "harmful",
+        ],
+    )
     chart = actions.add_parser("map", help="write the offline map page")
     chart.add_argument("destination", type=Path)
     chart.add_argument("--weights", help="only levers for this base weights digest")
@@ -76,10 +100,16 @@ def _write_page(destination: Path, content: str) -> dict[str, object]:
 
 
 def _summary(entry: Any) -> dict[str, object]:
+    from nrly.lever_assessment import assess_lever
+
+    assessment = assess_lever(entry)
     return {
         "id": entry.id,
         "name": entry.name,
         "status": entry.status,
+        "standing": assessment.standing,
+        "assessment_id": assessment.id,
+        "usage": assessment.usage.model_dump(mode="json"),
         "behavior": entry.behavior,
         "weights_sha256": entry.base.weights_sha256,
         "model_id": entry.base.model_id,
@@ -118,10 +148,15 @@ def execute_lever_command(args: argparse.Namespace) -> tuple[Any, int]:
         request = DeriveRequest.model_validate_json(_request(args.request))
         return derive_lever(args.root, request, args.model_cache), 0
     if action == "dial":
+        dial_request = DialRequest.model_validate_json(_request(args.request))
+        if args.dry_run:
+            from nrly.lever_planning import plan_dial
+
+            return plan_dial(args.root, args.entry, dial_request), 0
         value = dial_lever(
             args.root,
             args.entry,
-            DialRequest.model_validate_json(_request(args.request)),
+            dial_request,
             args.model_cache,
         )
         return value, 0
@@ -129,11 +164,23 @@ def execute_lever_command(args: argparse.Namespace) -> tuple[Any, int]:
         raw = json.loads(_request(args.holdout))
         if not isinstance(raw, list):
             raise NrlyError("invalid_holdout", "holdout file must contain an array of cases")
+        referee_request = RefereeRequest.model_validate_json(_request(args.request))
+        holdout = [CaseSpec.model_validate(case) for case in raw]
+        if args.dry_run:
+            from nrly.lever_planning import plan_referee
+
+            return plan_referee(
+                args.root,
+                args.entry,
+                referee_request,
+                holdout,
+                replication=args.replication,
+            ), 0
         value = referee_lever(
             args.root,
             args.entry,
-            RefereeRequest.model_validate_json(_request(args.request)),
-            [CaseSpec.model_validate(case) for case in raw],
+            referee_request,
+            holdout,
             args.model_cache,
             replication=args.replication,
         )
@@ -148,6 +195,11 @@ def execute_lever_command(args: argparse.Namespace) -> tuple[Any, int]:
         )
         return value, 0
     levers = lever_map(args.root)
+    if action == "assess":
+        from nrly.lever_assessment import assess_lever, export_assessment
+
+        entry = levers.get(args.entry)
+        return (export_assessment(args.export, entry) if args.export else assess_lever(entry)), 0
     if action == "show":
         return levers.get(args.entry), 0
     if action == "history":
@@ -158,6 +210,10 @@ def execute_lever_command(args: argparse.Namespace) -> tuple[Any, int]:
             entries = [entry for entry in entries if entry.behavior == args.behavior]
         if args.status:
             entries = [entry for entry in entries if entry.status == args.status]
+        if args.standing:
+            from nrly.lever_assessment import assess_lever
+
+            entries = [entry for entry in entries if assess_lever(entry).standing == args.standing]
         return [_summary(entry) for entry in entries], 0
     if action in {"map", "page"}:
         from nrly.lever_report import render_lever, render_map

@@ -37,7 +37,7 @@ from nrly.contracts import (
     digest,
 )
 from nrly.evaluation import EvaluationReport, evaluate_run
-from nrly.lever_contracts import LeverEntry, RecipeSpec, operations_digest
+from nrly.lever_contracts import DiscoveryRule, LeverEntry, RecipeSpec, operations_digest
 from nrly.levers import LeverMap, build_dial, pencil, verdict_from_study
 from nrly.runner import Runner
 from nrly.study_contracts import (
@@ -89,6 +89,7 @@ class DialRequest(Contract):
     generation: GenerationSpec = Field(default_factory=GenerationSpec)
     seeds: list[int] = Field(min_length=1, max_length=32)
     rule: InferenceRule = Field(default_factory=InferenceRule)
+    discovery: DiscoveryRule = Field(default_factory=DiscoveryRule)
     truncation: Literal["unscored", "fail"] = "unscored"
     budget: BudgetSpec = Field(default_factory=BudgetSpec)
 
@@ -105,6 +106,12 @@ class DialRequest(Contract):
         roles = {case.role for case in self.cases}
         if roles != {"target", "regression"}:
             raise ValueError("a dial needs both target and regression cases")
+        if any(case.split == "test" for case in self.cases):
+            raise ValueError("a development dial cannot use test-split cases")
+        if self.rule.schema_version == "nrly-inference/2" and any(
+            sum(case.role == role for case in self.cases) < 2 for role in roles
+        ):
+            raise ValueError("dial intervals need at least two target and two regression cases")
         return self
 
 
@@ -256,6 +263,9 @@ def dial_lever(
     root: Path, entry_id: str, request: DialRequest, model_cache: Path | None = None
 ) -> dict[str, Any]:
     """Measure the lever at each strength on development cases and nominate one."""
+    from nrly.lever_planning import plan_dial
+
+    work = plan_dial(root, entry_id, request)
     levers = lever_map(root)
     entry = levers.get(checked_handle(entry_id))
     if entry.verdict is not None:
@@ -329,6 +339,8 @@ def dial_lever(
         runtime_fingerprint=identity.fingerprint,
         baseline=baseline,
         points=points,
+        discovery=request.discovery,
+        requested_strengths=request.strengths,
     )
     nominated = (
         scale_operations(plan.unit_operations, dial.nominated)
@@ -341,10 +353,12 @@ def dial_lever(
         "previous_entry_id": entry.id,
         "status": revised.status,
         "evidence": dial.evidence,
+        "discovery": dial.discovery.model_dump(mode="json") if dial.discovery else None,
         "nominated": dial.nominated,
         "window": dial.window.model_dump(mode="json") if dial.window else None,
         "points": [point.model_dump(mode="json") for point in dial.points],
         "failed": failed,
+        "work_plan": work.model_dump(mode="json"),
     }
 
 
@@ -488,10 +502,16 @@ def referee_lever(
         if replication
         else levers.attach_verdict(entry.id, verdict)
     )
+    from nrly.lever_assessment import assess_lever
+
+    current = assess_lever(revised)
     return {
         "entry_id": revised.id,
         "previous_entry_id": entry.id,
         "status": revised.status,
+        "standing": current.standing,
+        "assessment_id": current.id,
+        "usage": current.usage.model_dump(mode="json"),
         "study_id": study.id,
         "refereed": True,
         "replication": replication,

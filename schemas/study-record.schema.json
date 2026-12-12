@@ -427,10 +427,27 @@
           "type": "number"
         },
         "method": {
-          "const": "case_percentile_bootstrap+exact_sign_test",
           "default": "case_percentile_bootstrap+exact_sign_test",
+          "enum": [
+            "case_percentile_bootstrap+exact_sign_test",
+            "case_empirical_bernstein/1"
+          ],
           "title": "Method",
           "type": "string"
+        },
+        "case_variance": {
+          "anyOf": [
+            {
+              "maximum": 2,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Case Variance"
         }
       },
       "required": [
@@ -568,11 +585,14 @@
     },
     "InferenceRule": {
       "additionalProperties": false,
-      "description": "Preregistered paired inference; cases are the independent unit, seeds are nested.\n\nEach case contributes its mean paired score difference across the registered seeds.\nThe interval is a percentile bootstrap over cases at confidence ``1 - alpha``; the\np-value is an exact two-sided sign test on the nonzero case differences. A candidate\nis supported only when its target effect is superior to the original AND to every\nregistered control and comparator (an intersection-union test, so the joint claim\nkeeps level ``alpha``), and its regression-case effect against the original is\nnon-inferior within ``regression_margin``. Fewer than six cases per role cannot reach\nsignificance and are refused at admission.",
+      "description": "Registered inference over independent cases; seed repeats remain nested.\n\nVersion 2 uses finite-sample empirical Bernstein bounds with simultaneous coverage\nacross registered reference/role pairs. Version 1 preserves historical bootstrap\nsemantics for replay. Resamples and bootstrap_seed apply only to version 1.\nNeither version verifies the sampling assumption or permits optional stopping.",
       "properties": {
         "schema_version": {
-          "const": "nrly-inference/1",
-          "default": "nrly-inference/1",
+          "default": "nrly-inference/2",
+          "enum": [
+            "nrly-inference/1",
+            "nrly-inference/2"
+          ],
           "title": "Schema Version",
           "type": "string"
         },

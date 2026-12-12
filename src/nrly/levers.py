@@ -39,6 +39,8 @@ from nrly.lever_contracts import (
     Contraindication,
     Derivation,
     Dial,
+    DiscoveryMetrics,
+    DiscoveryRule,
     DosePoint,
     Legend,
     LeverEntry,
@@ -54,6 +56,7 @@ from nrly.study_contracts import CandidateSpec, InferenceRule, StudyRecord, stud
 
 MAX_ENTRY_BYTES = MAX_MANIFEST_BYTES
 MAX_MAP_ENTRIES = 10_000
+_DEFAULT_DISCOVERY = DiscoveryRule()
 BUNDLE_ENTRY = "lever.json"
 BUNDLE_TENSORS = "tensors"
 _ENTRY_FILE = re.compile(r"([0-9a-f]{64})\.json")
@@ -463,11 +466,14 @@ def build_dial(
     runtime_fingerprint: str,
     baseline: Sequence[EvaluationReport],
     points: Mapping[float, tuple[str, Sequence[EvaluationReport]]],
+    discovery: DiscoveryRule | None = _DEFAULT_DISCOVERY,
+    requested_strengths: Sequence[float] | None = None,
 ) -> Dial:
     """Dose-response of an edit against the unedited model on development cases.
 
     Exploratory evidence: it nominates a strength for a registered study to referee and
-    never yields a status.
+    never yields a status. Explicit ``discovery=None`` retains historical selection for
+    replay; new calls default to observed development selection.
     """
     if not seeds or len(set(seeds)) != len(seeds) or not points:
         raise NrlyError(
@@ -497,10 +503,12 @@ def build_dial(
     try:
         for strength in sorted(points):
             edit, reports = points[strength]
+            target_blocks = _blocks(reports, baseline, "target")
+            regression_blocks = _blocks(reports, baseline, "regression")
             inference = paired_inference(
                 "baseline",
-                _blocks(reports, baseline, "target"),
-                _blocks(reports, baseline, "regression"),
+                target_blocks,
+                regression_blocks,
                 rule,
             )
             cost = max(rule.regression_margin, -inference.regression.mean_difference)
@@ -515,9 +523,31 @@ def build_dial(
                     finish_rate=finish_rate,
                     accuracy_when_finished=accuracy,
                     selectivity=inference.target.mean_difference / cost if cost > 0 else None,
+                    discovery=None if discovery is None else DiscoveryMetrics(
+                        target_seed_effects=[
+                            math.fsum(block) / len(block) for block in target_blocks
+                        ],
+                        regression_cases=len(regression_blocks[0]),
+                        newly_broken_cases=sum(
+                            any(block[index] < 0 for block in regression_blocks)
+                            for index in range(len(regression_blocks[0]))
+                        ),
+                    ),
                 )
             )
-        window, nominated = _window(dose)
+        selection = None
+        if discovery is None:
+            window, nominated = _window(dose)
+        else:
+            from nrly.discovery import select_candidate
+
+            requested = list(points) if requested_strengths is None else requested_strengths
+            if not set(points) <= set(requested):
+                raise NrlyError("invalid_dial", "every measured strength must be requested")
+            selection, window = select_candidate(
+                dose, discovery, requested, sampled=generation.temperature > 0,
+            )
+            nominated = selection.suggested_strength
         return Dial(
             rule=rule,
             truncation=truncation,
@@ -531,6 +561,7 @@ def build_dial(
             points=dose,
             window=window,
             nominated=nominated,
+            discovery=selection,
         )
     except ValueError as error:
         raise NrlyError(
@@ -586,8 +617,28 @@ def verdict_from_study(
             assessment=study.final_result,
             final_error_code=study.final_error_code,
             finished_at=study.finished_at,
+            comparison_context=_comparison_context(study),
         )
     except ValueError as error:
         raise NrlyError(
             "verdict_unavailable", f"the study record cannot form a verdict: {_reason(error)}"
         ) from error
+
+
+def _comparison_context(study: StudyRecord) -> str:
+    """Comparable protocol identity, excluding execution host, labels in the holdout and budgets.
+
+    Hashing development cases keeps distinct task definitions apart. Matching hashes are
+    necessary for this strict comparison, never proof of independent sampling.
+    """
+    spec = study.spec
+    return digest({
+        "generation": spec.generation.model_dump(mode="json", exclude={"seed"}),
+        "seeds": [seed for seed in study_seeds(spec)], "truncation": spec.truncation,
+        "inference": spec.inference.model_dump(mode="json") if spec.inference else None,
+        "development_cases": [c.model_dump(mode="json") for c in spec.development_cases],
+        "controls": [{"name": c.name, "operations": [op.model_dump(mode="json")
+                      for op in weight_operations(c.program)]} for c in spec.controls],
+        "comparators": [c.model_dump(mode="json", exclude={"model": {"device", "local_files_only"}})
+                        for c in spec.comparators],
+    })

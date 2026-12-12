@@ -164,7 +164,8 @@ export type EffectEstimate = {
   "regressed_cases": number;
   "tied_cases": number;
   "sign_test_p": number;
-  "method"?: "case_percentile_bootstrap+exact_sign_test";
+  "method"?: "case_percentile_bootstrap+exact_sign_test" | "case_empirical_bernstein/1";
+  "case_variance"?: number | null;
 };
 
 export type ErrorInfo = {
@@ -231,7 +232,7 @@ export type HoldoutCommitment = {
 };
 
 export type InferenceRule = {
-  "schema_version"?: "nrly-inference/1";
+  "schema_version"?: "nrly-inference/1" | "nrly-inference/2";
   "alpha"?: number;
   "regression_margin"?: number;
   "resamples"?: number;

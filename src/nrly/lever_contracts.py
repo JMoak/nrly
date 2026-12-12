@@ -2,9 +2,9 @@
 
 A lever is a place in one exact checkpoint, a direction found by a re-runnable recipe,
 and what happened when that direction was edited. Names come from the test and the
-site, never from an interpretation. Anything inherited from a feature atlas or claimed
-by an author is ``pencil``. An entry becomes ``inked`` only through a registered
-study verdict, and a refuted entry stays on the map as ``struck``.
+site, never from an interpretation. Stored ``pencil``, ``inked`` and ``struck`` marks
+retain the original verdict rule for stable historical identity. Current scientific
+standing is derived separately by ``lever_assessment``; lack of support is not refutation.
 
 Entries pin weights (``PortableBase``), never a machine, so they can travel. Evidence
 inside an entry records the runtime that produced it.
@@ -117,6 +117,45 @@ class Derivation(Contract):
         return self
 
 
+class DiscoveryRule(Contract):
+    """Observed development thresholds for choosing what to test next, not confidence."""
+
+    schema_version: Literal["nrly-discovery/1"] = "nrly-discovery/1"
+    minimum_target_gain: float = Field(default=0.02, gt=0, le=1)
+    maximum_new_failure_rate: float = Field(default=0.02, ge=0, le=1)
+
+
+class DiscoveryMetrics(Contract):
+    """Seed effects and regression cases broken in at least one registered seed."""
+
+    target_seed_effects: list[float] = Field(min_length=1, max_length=32)
+    regression_cases: int = Field(ge=1)
+    newly_broken_cases: int = Field(ge=0)
+
+    @model_validator(mode="after")
+    def bounded(self) -> DiscoveryMetrics:
+        if self.newly_broken_cases > self.regression_cases or any(
+            not -1 <= effect <= 1 for effect in self.target_seed_effects
+        ):
+            raise ValueError("discovery metrics must describe bounded case differences")
+        return self
+
+
+class DiscoverySelection(Contract):
+    """A reproducible development suggestion, kept even if an operator overrides it."""
+
+    rule: DiscoveryRule
+    requested_strengths: list[float] = Field(min_length=1, max_length=32)
+    suggested_strength: float | None
+    eligible_strengths: list[float] = Field(max_length=32)
+    reason: str = Field(max_length=1000)
+    next_step: Literal[
+        "plan_confirmation", "test_neighboring_strengths", "repeat_seeds",
+        "review_regressions", "revise_direction",
+    ]
+    next_step_reason: str = Field(max_length=1000)
+
+
 class DosePoint(Contract):
     """One tested strength, compared with the unedited original on development cases."""
 
@@ -130,6 +169,7 @@ class DosePoint(Contract):
     # Target gain divided by the larger of the registered regression margin and the
     # observed regression cost. None when that denominator is zero.
     selectivity: float | None = None
+    discovery: DiscoveryMetrics | None = Field(default=None, exclude_if=lambda v: v is None)
 
 
 class StrengthWindow(Contract):
@@ -157,6 +197,7 @@ class Dial(Contract):
     points: list[DosePoint] = Field(min_length=1, max_length=32)
     window: StrengthWindow | None = None
     nominated: float | None = None
+    discovery: DiscoverySelection | None = Field(default=None, exclude_if=lambda v: v is None)
 
     @model_validator(mode="after")
     def ordered(self) -> Dial:
@@ -171,6 +212,18 @@ class Dial(Contract):
             raise ValueError("the window must span tested strengths")
         if self.nominated is not None and self.nominated not in strengths:
             raise ValueError("the nominated strength must be a tested strength")
+        if self.discovery is not None:
+            selection = self.discovery
+            if (
+                any(point.discovery is None for point in self.points)
+                or selection.requested_strengths != sorted(set(selection.requested_strengths))
+                or not set(strengths) <= set(selection.requested_strengths)
+                or selection.eligible_strengths != sorted(set(selection.eligible_strengths))
+                or not set(selection.eligible_strengths) <= set(strengths)
+                or (selection.suggested_strength is not None
+                    and selection.suggested_strength not in selection.eligible_strengths)
+            ):
+                raise ValueError("discovery suggestions must refer to measured eligible strengths")
         return self
 
 
@@ -240,6 +293,9 @@ class RefereeVerdict(Contract):
     assessment: StudyAssessment
     final_error_code: str | None = None
     finished_at: str = Field(min_length=1, max_length=64)
+    comparison_context: str | None = Field(
+        default=None, pattern=_DIGEST, exclude_if=lambda v: v is None,
+    )
 
 
 class Contraindication(Contract):
@@ -275,7 +331,7 @@ def _judge(verdict: RefereeVerdict | None) -> tuple[LeverStatus, str]:
         and verdict.assessment.recommendation == "candidate_supported"
     )
     if not supported:
-        return "struck", "Refuted: the held-out study did not support this edit."
+        return "struck", "Historical mark: the held-out study did not establish support."
     if not verdict.controls:
         return "pencil", "Supported, but no matched control was registered, so it cannot ink."
     return (
@@ -286,7 +342,7 @@ def _judge(verdict: RefereeVerdict | None) -> tuple[LeverStatus, str]:
 
 
 def verdict_status(verdict: RefereeVerdict | None) -> LeverStatus:
-    """Derive ink from evidence; a status is never chosen by an author.
+    """Derive the historical mark; use lever_assessment for current standing.
 
     ``inked`` needs a completed real-model study under a registered inference rule,
     at least one registered control, and a supported candidate. ``struck`` needs the

@@ -1,4 +1,4 @@
-# Levers: a map of tested sites, and the referee that inks it
+# Levers: tested sites and versioned evidence
 
 A **lever** is a place in one exact checkpoint's weights, a direction found by a re-runnable
 recipe, and what happened when that direction was edited. nrly records levers on a local
@@ -9,10 +9,10 @@ Three rules shape everything here:
 - **Levers, not meanings.** An entry is named by its test and its tensor, for example
   `reply-only.letter@model.layers.27.mlp.down_proj.weight`. Human-readable names appear
   only as attributed hypotheses.
-- **Pencil and ink.** Anything derived, claimed, or inherited from a feature atlas is
-  `pencil`. An entry becomes `inked` only through a completed real-model study with a
-  registered inference rule and at least one matched control. A refuted entry stays on the
-  map as `struck`. Status is derived from the attached verdict and cannot be set.
+- **Evidence and interpretation.** Recorded `pencil`, `inked` and `struck` marks remain
+  historical facts. A separate, versioned assessment considers every recorded study and
+  reports `unassessed`, `inconclusive`, `supported`, `contested`, `contradicted` or `harmful`.
+  Inconclusive evidence is not refutation. A different runtime is not independence.
 - **Recipes, not coordinates.** Coordinates expire with a checkpoint. The entry keeps the
   recipe that produced its direction, so the map can be regenerated on the next one.
 
@@ -26,7 +26,7 @@ produced it.
 | Derive | `nrly lever derive REQUEST` | Runs a recipe in this process on the loaded model and pencils the result | A direction artifact, a score for every candidate site, and matched controls |
 | Dial | `nrly lever dial ENTRY REQUEST` | Runs the edit at each strength on development cases through the ordinary isolated runner | Exploratory dose-response; nominates one strength or none |
 | Nominate | `nrly lever nominate ENTRY STRENGTH` | Operator override when the dial finds no working window | None; the recorded dial keeps its window, so the override is visible |
-| Referee | `nrly lever referee ENTRY REQUEST HOLDOUT` | Operator-only. A registered study on a sealed holdout for exactly the nominated edit | The verdict that inks or strikes the entry |
+| Referee | `nrly lever referee ENTRY REQUEST HOLDOUT` | Operator-only. A registered study on a sealed holdout for exactly the nominated edit | An immutable verdict plus current standing and research usage advice |
 | Legend | `nrly lever legend ENTRY REQUEST` | Names the direction from an inherited dictionary | Pencil-only hypotheses with attribution |
 | Map | `nrly lever map FILE.html` | Writes the offline map page | No new evidence; aggregates only |
 
@@ -56,13 +56,50 @@ operation. It requires a Hugging Face causal model and `[out, in]` linear weight
 ### Dial
 
 A dial measures each strength against the unedited original on the same development
-cases and seeds. Each point carries a paired effect on target cases and on regression
-cases. The **window** is the longest run of adjacent tested strengths that are superior on
-targets and non-inferior on regressions. **Selectivity** is the target gain divided by the
-larger of the registered regression margin and the observed regression cost.
+cases and seeds. New dials choose a **provisional candidate from observed effects**;
+confidence intervals remain available but do not decide whether a strength is worth
+investigating. Confirmation remains a separate registered study.
 
-A dial is exploratory. It selects a strength; it never changes a status. A strength that
-fails to execute is reported with its run identifier and left out of the curve.
+The optional `discovery` settings default to:
+
+```json
+{"discovery": {"minimum_target_gain": 0.02, "maximum_new_failure_rate": 0.02}}
+```
+
+These are fractions: a two-percentage-point observed target gain and at most 2% newly
+broken regression cases. A regression case is newly broken if it passed in the original
+and failed after editing in **any** measured seed. Fixes on other cases or other seeds
+cannot hide it. These are configurable development heuristics, not population guarantees.
+
+Selection prefers the longest region of adjacent eligible tested strengths, then the
+best worst-seed target gain, mean gain, and smaller absolute strength. Failed measurements
+and crossing zero split regions. Untested strengths inside a numeric range are unknown.
+The requested strengths, metrics and selection rule are recorded with the suggestion.
+
+The result explains its suggestion and next step: test neighboring strengths, repeat
+sampled seeds, inspect regressions, revise the direction, or plan confirmation. Greedy
+single-seed runs are not automatically asked for redundant seeds. Operator nomination
+keeps the original suggestion visible. Nothing in a dial establishes current support.
+
+Before spending compute:
+
+```sh
+nrly --root .nrly lever dial ENTRY dial.json --dry-run
+nrly --root .nrly lever dial ENTRY dial.json
+nrly --root .nrly lever page REVISED_ENTRY review.html
+nrly --root .nrly lever referee REVISED_ENTRY referee.json holdout.json --dry-run
+```
+
+Dry runs load neither models nor execution workers and do not seal the holdout. They
+report planned generation runs, one identity check, case executions, token budgets and
+time ceilings. Ceilings are not predictions. Confirmation estimates also show whether
+unchanged regression outcomes could satisfy the registered tolerance at the planned
+sample size. This is a precision illustration, not a power guarantee. Final model,
+runtime and study admission still happen during execution.
+
+Python uses `plan_dial` and `plan_referee` from `nrly.lever_planning`. CLI and Python share
+these operations. Historical dial records remain byte-stable; their old selection is
+retained. Explicit `build_dial(discovery=None, ...)` exists for historical replay only.
 
 ### Referee
 
@@ -93,17 +130,27 @@ These are opt-in. Study schemas 0.1 and 0.2 behave as before.
 | Field | Meaning |
 | --- | --- |
 | `truncation: "fail"` | An output cut off at the token limit is a scored failure, and reports include finish counts. The default leaves truncation unscored. Scorer version `nrly-scorers/3`. |
-| `inference` | A registered rule: confidence level, regression margin, bootstrap resamples and seed. |
+| `inference` | A registered rule: family confidence level and regression margin. New rules default to finite-sample v2; v1 retains bootstrap settings for replay. |
 | comparator `kind: "generation"` | The unedited model under different decoding settings, for example thinking disabled or a repetition penalty. |
 
-Under an inference rule, **cases are the independent unit**. Each case contributes its mean
-paired difference across seeds, so seed repeats never inflate the sample. The interval is
-a percentile bootstrap over cases; the p-value is an exact two-sided sign test. A
-candidate is supported only when its target effect is superior to the original and to
-every registered control and comparator, and its regression effect against the original
-is non-inferior within the margin. Requiring every comparison is an intersection-union
-test, so the joint claim keeps the level of each one. Fewer than six cases per role
-cannot reach significance and are refused at admission.
+Under an inference rule, **cases are the independent unit**. Each case contributes its
+mean paired difference across seeds. Version 2 uses finite-sample empirical Bernstein
+bounds with a family error budget across both roles and every registered reference.
+A candidate must improve targets over every reference and satisfy the declared regression
+margin against the original. The sign test is descriptive in v2.
+
+Six cases per role remains the admission minimum, not a claim of adequate power. Constant
+observations retain uncertainty. A zero regression margin cannot be established by any
+finite sample of unchanged outcomes under these bounds. At alpha 0.05 with four references,
+even all-zero regression differences need 1,509 regression cases to meet a 2% margin.
+The [evidence policy](evidence-policy.md) explains assumptions, costs and migration.
+
+`nrly lever assess ENTRY --export DIRECTORY` writes a separate immutable assessment without
+changing the entry. `nrly lever list --standing contested` filters current standing;
+`--status inked` still filters historical marks. New map pages lead with current standing,
+keep the original verdict separately and never thicken ink based on runtime counts.
+Historical v1 support requires new evidence under the current policy; changing a version
+string is not a valid upgrade. Assessments advise research use only, never deployment.
 
 `no_change` means no supported target effect with regressions preserved. It is not an
 equivalence claim.

@@ -48,7 +48,7 @@ from nrly.levers import pencil
 from nrly.study_contracts import InferenceRule
 
 SITE = LeverSite(parameter="output.weight", module="output", layer=0)
-RULE = InferenceRule(resamples=1000)
+RULE = InferenceRule(schema_version="nrly-inference/1", resamples=1000)
 BUDGET = BudgetSpec(wall_seconds=60, max_cases=12, max_output_tokens=64)
 ZEROS = [
     "[0,0]", "[0.0,0]", "[0,0.0]", "[0.0,0.0]", "[0e0,0]", "[0,0e0]",

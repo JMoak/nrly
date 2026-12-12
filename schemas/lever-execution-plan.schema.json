@@ -1,0 +1,171 @@
+{
+  "$defs": {
+    "RegressionPrecision": {
+      "additionalProperties": false,
+      "properties": {
+        "cases": {
+          "minimum": 2,
+          "title": "Cases",
+          "type": "integer"
+        },
+        "margin": {
+          "maximum": 0.5,
+          "minimum": 0,
+          "title": "Margin",
+          "type": "number"
+        },
+        "unchanged_lower_bound": {
+          "maximum": 0,
+          "minimum": -1,
+          "title": "Unchanged Lower Bound",
+          "type": "number"
+        },
+        "minimum_unchanged_cases": {
+          "anyOf": [
+            {
+              "minimum": 2,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Minimum Unchanged Cases"
+        },
+        "interpretation": {
+          "default": "Assumes every observed paired regression difference is zero. This is a precision illustration, not predicted power or a recommendation to extend a study after looking.",
+          "title": "Interpretation",
+          "type": "string"
+        }
+      },
+      "required": [
+        "cases",
+        "margin",
+        "unchanged_lower_bound"
+      ],
+      "title": "RegressionPrecision",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "nrly-lever-execution-plan/1",
+      "default": "nrly-lever-execution-plan/1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "entry_id": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Entry Id",
+      "type": "string"
+    },
+    "request_digest": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Request Digest",
+      "type": "string"
+    },
+    "stage": {
+      "enum": [
+        "exploration",
+        "confirmation"
+      ],
+      "title": "Stage",
+      "type": "string"
+    },
+    "generation_runs": {
+      "minimum": 1,
+      "title": "Generation Runs",
+      "type": "integer"
+    },
+    "identity_checks": {
+      "const": 1,
+      "default": 1,
+      "title": "Identity Checks",
+      "type": "integer"
+    },
+    "case_executions": {
+      "minimum": 1,
+      "title": "Case Executions",
+      "type": "integer"
+    },
+    "development_cases": {
+      "minimum": 1,
+      "title": "Development Cases",
+      "type": "integer"
+    },
+    "holdout_cases": {
+      "minimum": 0,
+      "title": "Holdout Cases",
+      "type": "integer"
+    },
+    "seeds": {
+      "minimum": 1,
+      "title": "Seeds",
+      "type": "integer"
+    },
+    "generation_token_ceiling": {
+      "minimum": 1,
+      "title": "Generation Token Ceiling",
+      "type": "integer"
+    },
+    "allocated_output_token_budget": {
+      "minimum": 1,
+      "title": "Allocated Output Token Budget",
+      "type": "integer"
+    },
+    "generation_wall_limit_seconds": {
+      "exclusiveMinimum": 0,
+      "title": "Generation Wall Limit Seconds",
+      "type": "number"
+    },
+    "regression_precision": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/RegressionPrecision"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "notes": {
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 12,
+      "title": "Notes",
+      "type": "array"
+    },
+    "validation_scope": {
+      "const": "static_work_estimate",
+      "default": "static_work_estimate",
+      "title": "Validation Scope",
+      "type": "string"
+    },
+    "execution_checks": {
+      "default": "Model availability, exact loaded weights, runtime binding and final study admission are checked during execution. No model was loaded and no holdout was sealed. Token and time ceilings are budgets, not runtime predictions.",
+      "title": "Execution Checks",
+      "type": "string"
+    }
+  },
+  "required": [
+    "entry_id",
+    "request_digest",
+    "stage",
+    "generation_runs",
+    "case_executions",
+    "development_cases",
+    "holdout_cases",
+    "seeds",
+    "generation_token_ceiling",
+    "allocated_output_token_budget",
+    "generation_wall_limit_seconds",
+    "notes"
+  ],
+  "title": "LeverExecutionPlan",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

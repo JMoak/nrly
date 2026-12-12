@@ -187,6 +187,34 @@
       "title": "ChatMessage",
       "type": "object"
     },
+    "DiscoveryRule": {
+      "additionalProperties": false,
+      "description": "Observed development thresholds for choosing what to test next, not confidence.",
+      "properties": {
+        "schema_version": {
+          "const": "nrly-discovery/1",
+          "default": "nrly-discovery/1",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "minimum_target_gain": {
+          "default": 0.02,
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "title": "Minimum Target Gain",
+          "type": "number"
+        },
+        "maximum_new_failure_rate": {
+          "default": 0.02,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Maximum New Failure Rate",
+          "type": "number"
+        }
+      },
+      "title": "DiscoveryRule",
+      "type": "object"
+    },
     "GenerationSpec": {
       "additionalProperties": false,
       "properties": {
@@ -278,11 +306,14 @@
     },
     "InferenceRule": {
       "additionalProperties": false,
-      "description": "Preregistered paired inference; cases are the independent unit, seeds are nested.\n\nEach case contributes its mean paired score difference across the registered seeds.\nThe interval is a percentile bootstrap over cases at confidence ``1 - alpha``; the\np-value is an exact two-sided sign test on the nonzero case differences. A candidate\nis supported only when its target effect is superior to the original AND to every\nregistered control and comparator (an intersection-union test, so the joint claim\nkeeps level ``alpha``), and its regression-case effect against the original is\nnon-inferior within ``regression_margin``. Fewer than six cases per role cannot reach\nsignificance and are refused at admission.",
+      "description": "Registered inference over independent cases; seed repeats remain nested.\n\nVersion 2 uses finite-sample empirical Bernstein bounds with simultaneous coverage\nacross registered reference/role pairs. Version 1 preserves historical bootstrap\nsemantics for replay. Resamples and bootstrap_seed apply only to version 1.\nNeither version verifies the sampling assumption or permits optional stopping.",
       "properties": {
         "schema_version": {
-          "const": "nrly-inference/1",
-          "default": "nrly-inference/1",
+          "default": "nrly-inference/2",
+          "enum": [
+            "nrly-inference/1",
+            "nrly-inference/2"
+          ],
           "title": "Schema Version",
           "type": "string"
         },
@@ -470,6 +501,9 @@
     },
     "rule": {
       "$ref": "#/$defs/InferenceRule"
+    },
+    "discovery": {
+      "$ref": "#/$defs/DiscoveryRule"
     },
     "truncation": {
       "default": "unscored",

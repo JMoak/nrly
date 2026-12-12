@@ -1,0 +1,109 @@
+{
+  "policy": "nrly-evidence-policy/1",
+  "date": "2026-11-28",
+  "scope": "Reinterpretation of existing real-model evidence; no new model inference.",
+  "historical_records": [
+    {
+      "entry_id": "42f7629551ff020ff8d87347a4af4b2c91c92a50f8d72e996ade15d225e05c12",
+      "source_sha256": "5d08ed4896b17c50dcd0c3239db8e4b58925c9b5c40ebc0e32fb0ffb70a84354",
+      "historical_status": "pencil",
+      "current_standing": "unassessed",
+      "assessment_id": "0684326d9c5603e19726338c8d86b66e424eba63325d46400bb4ea8cf98506ba",
+      "original_bytes_unchanged": true
+    },
+    {
+      "entry_id": "1a5bc5ce9e32b6bdd9452ae89cd212e0ccfb96bdbda53f9a9c1d19382d71f036",
+      "source_sha256": "d0ef9014bd780a693bffb640d54e1c699e3abaf5c78a3ea5dbbbea5f58719195",
+      "historical_status": "struck",
+      "current_standing": "inconclusive",
+      "assessment_id": "e10005ccde023279b71899042d8d87672a3228a3af24181013f2aff1fffc32ca",
+      "original_bytes_unchanged": true
+    },
+    {
+      "entry_id": "42f7629551ff020ff8d87347a4af4b2c91c92a50f8d72e996ade15d225e05c12",
+      "source_sha256": "5d08ed4896b17c50dcd0c3239db8e4b58925c9b5c40ebc0e32fb0ffb70a84354",
+      "historical_status": "pencil",
+      "current_standing": "unassessed",
+      "assessment_id": "0684326d9c5603e19726338c8d86b66e424eba63325d46400bb4ea8cf98506ba",
+      "original_bytes_unchanged": true
+    },
+    {
+      "entry_id": "a75b3420b02305201edbd565627504d547eb5511aca2656ebbfdf1c7467c4d2f",
+      "source_sha256": "f42b164cfb18372057ccc5efa2f33667b0edef3765656d28f6897288f8e45d0a",
+      "historical_status": "pencil",
+      "current_standing": "unassessed",
+      "assessment_id": "b2f8d4c110a45bcab47147814c58cf5ad473469563f142aeca1e06fd00149995",
+      "original_bytes_unchanged": true
+    },
+    {
+      "entry_id": "de6e30029e8c5dea97f2fd0e1f56d467252ddf2b95a658fe9212f4be792a8288",
+      "source_sha256": "c8a32db3803ce2a2c6e095693570d4de3a594983debcf7d3db56d28fdb9f9da5",
+      "historical_status": "struck",
+      "current_standing": "inconclusive",
+      "assessment_id": "d46fc833ca52569ae9ab440a02fb3436caafaf92be089ce20afd8f1b60291f55",
+      "original_bytes_unchanged": true
+    },
+    {
+      "entry_id": "fe43f3cb1571ead2dd3ef8edfdb3ba976f1e76b9cfe13c8e0ce623b520924277",
+      "source_sha256": "d23facddf7eb2858378edc524f12635c1dfe61efd099faf001082c13ebdba22f",
+      "historical_status": "pencil",
+      "current_standing": "unassessed",
+      "assessment_id": "83bf52ff8b87a3563be492c130153ab2c92cefb0bb2449f8c56f34870364c813",
+      "original_bytes_unchanged": true
+    },
+    {
+      "entry_id": "37a3a2e8e0f6030dd3355703074be4e2e84fcbd4837f1d038db6a72f3d426ad4",
+      "source_sha256": "543a75d1afb30bbed5f2ee93b3ea57a50da76a784a26993eb4c0b00813ac8c56",
+      "historical_status": "pencil",
+      "current_standing": "unassessed",
+      "assessment_id": "c6758c4c3e7ca518932b9b7b4309cee8a2de913ec1bb82594a8a0aa8d804fa77",
+      "original_bytes_unchanged": true
+    },
+    {
+      "entry_id": "54609efb2c7a5881377435365b3b61c34adc91be3febb7ba1263b6bbec9202e9",
+      "source_sha256": "31532e0ee6cfd2e167a521f0bbe6633aa8b54ab52564a581cfb9b93661c83095",
+      "historical_status": "struck",
+      "current_standing": "inconclusive",
+      "assessment_id": "a8ea1d441a54e4c4bf67df2979c5142243bc81b18a977b42a71f3668c524ca03",
+      "original_bytes_unchanged": true
+    },
+    {
+      "entry_id": "7676a13be7b6791173821943c95e5ef5cef9bd237aa1a01a778ca6d4e56afff7",
+      "source_sha256": "03dab3448d9140634343b41d2fa06ef087a92dfa3ba1d4e846eb816934d36a94",
+      "historical_status": "pencil",
+      "current_standing": "unassessed",
+      "assessment_id": "237464ff0d886722437fa28314769b0624b0f57b10cf3d5e4be3d7c1a0914687",
+      "original_bytes_unchanged": true
+    },
+    {
+      "entry_id": "caf229382f0f263c0d9eebefe4f099022c5491b2aa6f0155e806d86484222841",
+      "source_sha256": "1260adf902f636057b9845788bbc67dba74e1b02730b4b9f42b9aa3646b66fe8",
+      "historical_status": "pencil",
+      "current_standing": "unassessed",
+      "assessment_id": "237d32e33db56ad81036a66d13234b83399fda31d44271a08cc5371de15e9a72",
+      "original_bytes_unchanged": true
+    }
+  ],
+  "latest_entries": 3,
+  "zero_variance_case_requirements": [
+    {
+      "margin": 0.02,
+      "minimum_zero_variance_cases": 1509
+    },
+    {
+      "margin": 0.05,
+      "minimum_zero_variance_cases": 605
+    }
+  ],
+  "eight_zero_regression_cases_v2_interval": [
+    -1.0,
+    1.0
+  ],
+  "rare_loss_example": {
+    "true_regression_delta": -0.03,
+    "declared_margin": 0.02,
+    "sample_cases": 8,
+    "probability_observing_no_loss": 0.7837433594376959,
+    "explanation": "For this constructed iid loss distribution, v1 certifies non-inferiority on the all-zero event although the true mean violates the margin. v2 does not."
+  }
+}

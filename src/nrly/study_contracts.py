@@ -92,19 +92,15 @@ MIN_INFERENCE_CASES = 6
 
 
 class InferenceRule(Contract):
-    """Preregistered paired inference; cases are the independent unit, seeds are nested.
+    """Registered inference over independent cases; seed repeats remain nested.
 
-    Each case contributes its mean paired score difference across the registered seeds.
-    The interval is a percentile bootstrap over cases at confidence ``1 - alpha``; the
-    p-value is an exact two-sided sign test on the nonzero case differences. A candidate
-    is supported only when its target effect is superior to the original AND to every
-    registered control and comparator (an intersection-union test, so the joint claim
-    keeps level ``alpha``), and its regression-case effect against the original is
-    non-inferior within ``regression_margin``. Fewer than six cases per role cannot reach
-    significance and are refused at admission.
+    Version 2 uses finite-sample empirical Bernstein bounds with simultaneous coverage
+    across registered reference/role pairs. Version 1 preserves historical bootstrap
+    semantics for replay. Resamples and bootstrap_seed apply only to version 1.
+    Neither version verifies the sampling assumption or permits optional stopping.
     """
 
-    schema_version: Literal["nrly-inference/1"] = "nrly-inference/1"
+    schema_version: Literal["nrly-inference/1", "nrly-inference/2"] = "nrly-inference/2"
     alpha: float = Field(default=0.05, gt=0, le=0.2)
     regression_margin: float = Field(default=0.02, ge=0, le=0.5)
     resamples: int = Field(default=10000, ge=1000, le=100000)
@@ -357,8 +353,11 @@ class EffectEstimate(Contract):
     regressed_cases: int = Field(ge=0)
     tied_cases: int = Field(ge=0)
     sign_test_p: float = Field(ge=0, le=1)
-    method: Literal["case_percentile_bootstrap+exact_sign_test"] = (
+    method: Literal["case_percentile_bootstrap+exact_sign_test", "case_empirical_bernstein/1"] = (
         "case_percentile_bootstrap+exact_sign_test"
+    )
+    case_variance: float | None = Field(
+        default=None, ge=0, le=2, exclude_if=lambda v: v is None,
     )
 
     @model_validator(mode="after")

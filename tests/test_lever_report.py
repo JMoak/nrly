@@ -200,7 +200,9 @@ def verdict(
         operations_digest=operations_digest(list(operations)),
         nominee_digest="7" * 64,
         runtime_fingerprint=runtime,
-        inference_rule=InferenceRule(),
+        inference_rule=InferenceRule(
+            schema_version="nrly-inference/1",
+        ),
         seeds=[11, 12, 13],
         controls=list(controls),
         comparators=list(comparators),
@@ -241,7 +243,9 @@ def dial(strengths: Sequence[float], nominated: float | None, window: bool = Tru
         for index, strength in enumerate(strengths)
     ]
     return Dial(
-        rule=InferenceRule(),
+        rule=InferenceRule(
+            schema_version="nrly-inference/1",
+        ),
         generation=GenerationSpec(),
         seeds=[1, 2],
         cases=24,
@@ -351,29 +355,33 @@ def struck(layer: int = 3) -> LeverEntry:
     return lever(sites=chosen, verdict=verdict(operations, supported=False))
 
 
-def test_three_statuses_have_distinct_labels_classes_and_counts() -> None:
+def test_historical_marks_remain_visible_but_current_legacy_standing_is_unresolved() -> None:
     entries = [inked(7), lever(sites=[site(5)]), lever(sites=[site(9)]), struck(3)]
     assert [entry.status for entry in entries] == ["inked", "pencil", "pencil", "struck"]
     page = render_map(entries, layers=12)
     parsed = parse(page)
 
     sheets = [attrs["class"] for tag, attrs in parsed.classed("sheet") if tag == "article"]
-    assert sheets == ["sheet struck", "sheet pencil", "sheet inked w0", "sheet pencil"]
+    assert sheets == ["sheet pencil"] * 4
     assert len({attrs["id"] for tag, attrs in parsed.classed("sheet")}) == 4
     stamps = re.findall(r'<p class="stamp"><b>(\w+)</b> ([^<]*)</p>', page)
     assert stamps == [
-        ("Struck", "not supported on held-out cases"),
-        ("Pencil", "not refereed"),
-        ("Inked", "0 independent replications"),
-        ("Pencil", "not refereed"),
+        ("Inconclusive", "current assessment; see scope and usage below"),
+        ("Unassessed", "current assessment; see scope and usage below"),
+        ("Inconclusive", "current assessment; see scope and usage below"),
+        ("Unassessed", "current assessment; see scope and usage below"),
     ]
     tally = re.findall(r'<li><i class="mk (\w+)"></i><b>(\d+)</b><span>(\w+)', page)
-    assert tally == [("inked", "1", "inked"), ("pencil", "2", "pencil"), ("struck", "1", "struck")]
-    # Only a struck sheet carries the strike, and it keeps every section beneath it.
-    assert len(parsed.classed("strike")) == 1
+    assert tally == [
+        ("inked", "0", "supported"),
+        ("pencil", "4", "unresolved"),
+        ("struck", "0", "adverse"),
+    ]
+    # Legacy inconclusive evidence never acquires a visual strike from its old mark.
+    assert len(parsed.classed("strike")) == 0
     alone = parse(render_lever(entries[3]))
-    assert len(alone.classed("strike")) == 1 and len(alone.classed("sec")) == 6
-    assert "This verdict strikes the entry" in alone.text
+    assert len(alone.classed("strike")) == 0 and len(alone.classed("sec")) == 7
+    assert "Historical mark: struck" in alone.text
     assert "+50.0 [+30.0, +70.0]" in alone.text
 
 
@@ -406,9 +414,9 @@ def test_terrain_places_every_lever_and_leaves_unsurveyed_layers_empty() -> None
     assert sorted(marks) == sorted(
         [
             ("mk pencil", f"#l-{two_sites.id}"),
-            ("mk struck", f"#l-{entries[1].id}"),
+            ("mk pencil", f"#l-{entries[1].id}"),
             ("mk pencil", f"#l-{two_sites.id}"),
-            ("mk inked w0", f"#l-{entries[0].id}"),
+            ("mk pencil", f"#l-{entries[0].id}"),
             ("mk pencil", f"#l-{unplaced.id}"),
         ]
     )
@@ -435,7 +443,7 @@ def test_terrain_places_every_lever_and_leaves_unsurveyed_layers_empty() -> None
     assert len(deep.tags("li")) < 40
 
 
-def test_ink_weight_counts_only_independent_supporting_replications() -> None:
+def test_legacy_repeats_and_different_hosts_never_add_visual_certainty() -> None:
     chosen = [site(7)]
     operations = [operation(chosen[0].parameter)]
     replications = [
@@ -448,21 +456,19 @@ def test_ink_weight_counts_only_independent_supporting_replications() -> None:
     entry = lever(sites=chosen, verdict=verdict(operations), replications=replications)
     page = render_map([entry], layers=12)
     parsed = parse(page)
-    assert parsed.classed("sheet")[0][1]["class"] == "sheet inked w1"
-    assert [attrs["class"] for tag, attrs in parsed.classed("mk") if tag == "a"] == ["mk inked w1"]
-    assert "5 replications. 3 supported the edit, on 1 runtime independent" in parsed.text
-    assert "1 independent replication" in page and "1 independent replications" not in page
+    assert parsed.classed("sheet")[0][1]["class"] == "sheet pencil"
+    assert [attrs["class"] for tag, attrs in parsed.classed("mk") if tag == "a"] == ["mk pencil"]
+    assert "5 replications. 0 supported under the current policy" in parsed.text
+    assert "independent replication" not in page
     studies = {row[0]: row for row in parsed.rows if len(row) == 6 and row[0] != "Study"}
     assert list(studies) == [f"{number:02x}" * 6 for number in range(2, 7)]
-    assert "independent" in studies["03" * 6][1] and "same as first study" in studies["02" * 6][1]
+    assert (
+        "different runtime" in studies["03" * 6][1]
+        and "same as first study" in studies["02" * 6][1]
+    )
     results = [row[-1] for row in studies.values()]
-    assert results[:4] == [
-        "supported the edit",
-        "supported the edit",
-        "supported the edit",
-        "did not support the edit",
-    ]
-    assert results[4] == "does not count. " + status_reason(replications[4])
+    assert all(result.startswith("legacy.") for result in results[:4])
+    assert results[4].startswith("fixture.")
 
     heavy = lever(
         sites=chosen,
@@ -472,7 +478,7 @@ def test_ink_weight_counts_only_independent_supporting_replications() -> None:
             for index in range(5)
         ],
     )
-    assert 'class="sheet inked w3"' in render_lever(heavy)
+    assert 'class="sheet pencil"' in render_lever(heavy)
 
 
 def test_verdict_names_what_was_beaten_and_reports_the_held_out_numbers() -> None:
@@ -490,11 +496,11 @@ def test_verdict_names_what_was_beaten_and_reports_the_held_out_numbers() -> Non
         "+50.0 [+30.0, +70.0]", "0.0215", "9 / 1 / 2", "superior", "-1.0 [-1.5, +2.0]",
         "non-inferior",
     ]  # fmt: skip
-    assert "Regression non-inferiority against original, unedited: established" in text
+    assert "Recorded regression non-inferiority against original, unedited: established" in text
     assert "registered margin 2 pp" in text
     assert "48 26 target, 22 regression" in text
     assert "11, 12, 13" in text
-    assert "This verdict inks the entry." in text
+    assert "Historical mark: inked." in text
     assert "It supports the candidate." in text
 
 
@@ -520,16 +526,17 @@ def test_studies_that_cannot_ink_leave_pencil_and_say_why() -> None:
         page = render_lever(entry)
         text = parse(page).text
         # The study itself supported the candidate, and the page still says why that is not ink.
-        assert f"It supports the candidate. {reason} The entry stays in pencil." in text
-        assert "refereed, cannot be inked" in page
+        assert "It supports the candidate." in text and reason in text
+        assert "current assessment above" in text
+        assert "<b>Inconclusive</b>" in page
     assert "Controls: none registered" in parse(render_lever(no_control)).text
     page = render_lever(failed)
-    assert "refereed, cannot be inked" in page
+    assert "<b>Inconclusive</b>" in page
     # The recorded error code follows the rule's sentence as a fact.
     assert f"{reasons[1]} The study ended with error" in parse(page).text
-    assert "ended with error <code>backend_closed</code>. The entry stays in pencil." in page
+    assert "ended with error <code>backend_closed</code>." in page
     page = render_lever(unrefereed)
-    assert '<p class="stamp"><b>Pencil</b> not refereed</p>' in page
+    assert '<p class="stamp"><b>Unassessed</b>' in page
     assert f"{reasons[3]} Nothing on this sheet is established." in parse(page).text
 
 
@@ -611,7 +618,11 @@ def test_hostile_text_is_escaped_and_never_becomes_markup(tmp_path: Path) -> Non
     assert parse(pages[0]).tags("h1") and hostile[0] in parse(pages[0]).text
     # The name reaches a title attribute on the terrain mark as data, not as attributes.
     mark = next(attrs for tag, attrs in parse(pages[0]).classed("mk") if tag == "a")
-    assert mark["title"] is not None and hostile[0] in mark["title"] and "(struck)" in mark["title"]
+    assert (
+        mark["title"] is not None
+        and hostile[0] in mark["title"]
+        and "(inconclusive)" in mark["title"]
+    )
 
 
 def test_control_and_direction_override_characters_are_neutralised() -> None:

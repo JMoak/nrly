@@ -37,7 +37,7 @@ The ambition is a shared experimental language for weight-space programming. Tod
 | **What did my edit change?** | Recorded parameter deltas, selected activation captures, and continuation token probabilities. |
 | **Does it beat a simpler intervention?** | Registered prompt or checkpoint comparators, paired seeds, and target/regression summaries. |
 | **Did the next repair undo the first?** | Immutable edit ancestry and original → A → A+B comparisons. |
-| **Which sites in this checkpoint have been tested?** | A local lever map: pencil until a registered held-out study inks or strikes it. |
+| **Which sites in this checkpoint have been tested?** | A local lever map with immutable records and versioned assessments of all evidence. |
 | **Can someone reproduce this?** | Exact model/runtime fingerprints, checksummed bundles, fresh execution, and portable patch programs. |
 
 ## First contact
@@ -128,16 +128,21 @@ A **lever** is a tested place in one exact checkpoint's weights: a site, a direc
 by a re-runnable recipe, a dose-response dial, and a verdict. `nrly lever` derives the
 direction, measures it across strengths, and referees the nominated edit on held-out
 cases against matched controls and cheaper alternatives such as a prompt change.
+The dial suggests provisional candidates from observed gains and newly broken cases,
+with a reason and next step. Add `--dry-run` to a dial or referee command to review
+execution counts and budget limits before loading a model.
 
-Entries are named by their test and tensor, never by a meaning. Everything starts in
-**pencil**. Only a registered study with an inference rule and a matched control can
-**ink** an entry, and a refuted entry stays on the map, **struck**. Entries pin weights
-rather than a machine, so they can be exported and re-refereed elsewhere. Legends reuse
-existing public feature dictionaries instead of training new ones, and are always pencil.
+Entries are named by their test and tensor, never by a meaning. The map separates
+**what happened**, **what the evidence supports**, and **what to do next**. Current
+assessments distinguish support, uncertainty, contrary evidence and harm; a later
+contradictory result changes the standing without rewriting the first experiment.
+Entries pin weights and can be exported and re-refereed elsewhere. Legends reuse public
+feature dictionaries and remain attributed hypotheses.
 
-The first real-model entries are struck. On Qwen3-0.6B, a derived direction for
-reply-only compliance did not beat its controls on held-out cases, while a one-line
-stricter prompt did far better. That is the referee working, not a model repair.
+The first Qwen3-0.6B trials did not establish a useful weight edit against their controls;
+a stricter prompt did better. Their original `struck` marks remain in the historical
+record. The current policy treats their legacy inference as inconclusive pending new
+assessment, rather than claiming refutation. [Evidence policy and tradeoffs](docs/evidence-policy.md).
 
 [Lever guide](docs/levers.md) · [Recorded acceptance](docs/validation/lever-qwen/README.md)
 

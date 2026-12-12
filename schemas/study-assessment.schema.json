@@ -159,10 +159,27 @@
           "type": "number"
         },
         "method": {
-          "const": "case_percentile_bootstrap+exact_sign_test",
           "default": "case_percentile_bootstrap+exact_sign_test",
+          "enum": [
+            "case_percentile_bootstrap+exact_sign_test",
+            "case_empirical_bernstein/1"
+          ],
           "title": "Method",
           "type": "string"
+        },
+        "case_variance": {
+          "anyOf": [
+            {
+              "maximum": 2,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Case Variance"
         }
       },
       "required": [

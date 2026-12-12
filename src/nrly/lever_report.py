@@ -5,8 +5,8 @@ expected answers, case content and operation payloads are never written. Every s
 that comes from an entry is untrusted: it is escaped and never used to build markup.
 
 Line style is the vocabulary. Pencil (dashed graphite) is anything claimed, derived or
-inherited; ink (a solid dark line that thickens with independent replications) comes only
-from a registered held-out verdict; a struck entry keeps its content under a strike. The
+inherited; ink marks current support, and a strike marks current adverse evidence.
+Historical marks remain visible separately. Repeats never add visual certainty. The
 dial is always drawn in graphite because it is exploratory development evidence. The one
 accent colour marks the dial's working window and nothing else.
 
@@ -27,6 +27,7 @@ from collections.abc import Sequence
 from pydantic import ValidationError
 
 from nrly.contracts import NrlyError, PortableBase
+from nrly.lever_assessment import assess_evidence, assess_lever
 from nrly.lever_contracts import (
     Dial,
     LeverEntry,
@@ -34,7 +35,6 @@ from nrly.lever_contracts import (
     RefereeVerdict,
     operations_digest,
     status_reason,
-    verdict_status,
 )
 from nrly.study_contracts import EffectEstimate
 
@@ -49,11 +49,13 @@ _MAX_REFERENCES = 24
 _MAX_ISSUES = 5
 
 _STATUSES: tuple[LeverStatus, ...] = ("inked", "pencil", "struck")
-_LABEL: dict[LeverStatus, str] = {"inked": "Inked", "pencil": "Pencil", "struck": "Struck"}
+_LABEL: dict[LeverStatus, str] = {
+    "inked": "Supported", "pencil": "Unresolved", "struck": "Adverse evidence",
+}
 _MEANING: dict[LeverStatus, str] = {
-    "inked": "a registered held-out study supports the edit",
-    "pencil": "claimed, derived or inherited; nothing established",
-    "struck": "refereed on held-out cases and not supported; kept on the map",
+    "inked": "current-policy evidence supports the edit within its protocol",
+    "pencil": "unassessed, inconclusive or contested; inspect the current assessment",
+    "struck": "current-policy evidence of harm or a better registered alternative",
 }
 _OUTCOME = {
     "observed_improvement": "The study observed an improvement on held-out target cases.",
@@ -127,7 +129,7 @@ def render_map(
         scope = (
             f"Tested places in the weights of {len(ordered)} exact checkpoints, grouped by base."
         )
-    totals = Counter(entry.status for entry in unique.values())
+    totals = Counter(_style(entry) for entry in unique.values())
     parts = [
         f"<header><h1>{heading}</h1>"
         f'<p class="lede">{scope} Each entry is a site, a direction, a dose-response dial and '
@@ -143,7 +145,7 @@ def render_map(
     for group in ordered:
         opening = '<section class="grp">'
         if len(ordered) > 1:
-            counts = Counter(entry.status for entry in group)
+            counts = Counter(_style(entry) for entry in group)
             opening += "<h2>Base</h2>" + _base_block(group[0].base) + _tally(counts, key=False)
         parts.append(opening + _terrain(group, layers))
         for entry in group:
@@ -329,22 +331,11 @@ def _tally(counts: Counter[LeverStatus], *, key: bool) -> str:
             f'<li><i class="mk {status}"></i><b>{counts[status]}</b>'
             f"<span>{_LABEL[status].lower()}{meaning}</span></li>"
         )
-    weights = ""
-    if key:
-        weights = (
-            '<p class="wts">Ink weight: '
-            + "".join(
-                f'<i class="mk inked w{weight}"></i>{label}'
-                for weight, label in enumerate(("0", "1", "2", "3 or more"))
-            )
-            + " independent replications.</p>"
-        )
     return (
         f'<ul class="tally{" key" if key else ""}">'
         + "".join(items)
         + "</ul>"
         + _tally_bar(counts)
-        + weights
     )
 
 
@@ -377,32 +368,19 @@ def _tally_bar(counts: Counter[LeverStatus]) -> str:
 # --- terrain --------------------------------------------------------------------------
 
 
-def _support(entry: LeverEntry) -> tuple[int, int]:
-    """Replications that themselves support the edit, and their distinct new runtimes."""
-    if entry.verdict is None:
-        return 0, 0
-    runtimes = {entry.verdict.runtime_fingerprint}
-    supported = independent = 0
-    for record in entry.replications:
-        if verdict_status(record) != "inked":
-            continue
-        supported += 1
-        if record.runtime_fingerprint not in runtimes:
-            runtimes.add(record.runtime_fingerprint)
-            independent += 1
-    return supported, independent
-
-
-def _weight(entry: LeverEntry) -> int:
-    return _support(entry)[1] if entry.status == "inked" else 0
+def _style(entry: LeverEntry) -> LeverStatus:
+    standing = assess_lever(entry).standing
+    if standing == "supported":
+        return "inked"
+    if standing in {"harmful", "contradicted"}:
+        return "struck"
+    return "pencil"
 
 
 def _mark(entry: LeverEntry) -> str:
-    weight = _weight(entry)
-    classes = f"mk inked w{min(weight, 3)}" if entry.status == "inked" else f"mk {entry.status}"
-    note = _LABEL[entry.status].lower()
-    if entry.status == "inked":
-        note += ", " + _plural(weight, "independent replication")
+    status = _style(entry)
+    classes = "mk inked w0" if status == "inked" else f"mk {status}"
+    note = assess_lever(entry).standing
     return (
         f'<a class="{classes}" href="#l-{_e(entry.id)}" title="{_e(entry.name, 120)} ({note})"></a>'
     )
@@ -483,23 +461,20 @@ def _terrain(group: Sequence[LeverEntry], layers: int | None) -> str:
 
 
 def _sheet(entry: LeverEntry) -> str:
-    status = entry.status
-    weight = _weight(entry)
-    classes = f"sheet inked w{min(weight, 3)}" if status == "inked" else f"sheet {status}"
-    if status == "inked":
-        note = _plural(weight, "independent replication")
-    elif status == "struck":
-        note = "not supported on held-out cases"
-    else:
-        note = "not refereed" if entry.verdict is None else "refereed, cannot be inked"
+    assessment = assess_lever(entry)
+    status = _style(entry)
+    classes = "sheet inked w0" if status == "inked" else f"sheet {status}"
+    note = "current assessment; see scope and usage below"
     lineage = f" &#183; revises <code>{_short(entry.parent_id)}</code>" if entry.parent_id else ""
     return (
         f'<article class="{classes}" id="l-{_e(entry.id)}">'
         + (_STRIKE if status == "struck" else "")
-        + f'<header><p class="stamp"><b>{_LABEL[status]}</b> {note}</p>'
+        + f'<header><p class="stamp"><b>{assessment.standing.capitalize()}</b> {note}</p>'
         f"<h3>{_e(entry.name)}</h3>"
         f'<p class="sub">test <code>{_e(entry.behavior)}</code> &#183; entry '
         f"<code>{_short(entry.id)}</code>{lineage}</p></header>"
+        + _next_action(entry)
+        + _assessment_section(entry)
         + _site_section(entry)
         + _dial_section(entry)
         + _verdict_section(entry)
@@ -508,6 +483,55 @@ def _sheet(entry: LeverEntry) -> str:
         + _recipe_section(entry)
         + _attribution_section(entry)
         + "</article>"
+    )
+
+
+def _next_action(entry: LeverEntry) -> str:
+    if entry.verdict is not None or entry.dial is None or entry.dial.discovery is None:
+        return ""
+    dial, choice = entry.dial, entry.dial.discovery
+    if dial.nominated != choice.suggested_strength:
+        message = (
+            "An operator overrode the suggestion. "
+            "Review the dial's tradeoffs before confirmation."
+        )
+    else:
+        message = choice.next_step_reason
+    selected = ("No candidate yet." if dial.nominated is None else
+                f"Provisional candidate: strength {_num(dial.nominated)}.")
+    return _section(
+        "Next step", "development", f'<p class="say"><b>{selected}</b> {_e(message)}</p>',
+    )
+
+
+def _assessment_section(entry: LeverEntry) -> str:
+    assessment = assess_lever(entry)
+    if not assessment.evidence:
+        return _section(
+            "Confirmation", "not run",
+            "<p>No held-out assessment is recorded. Development suggestions remain provisional.</p>"
+            "<details><summary>Record details</summary>"
+            f"<p>Current standing: {_e(assessment.standing)}; historical mark: {_e(entry.status)}. "
+            f"Assessment <code>{_short(assessment.id)}</code>; "
+            f"policy <code>{_e(assessment.policy)}</code>.</p></details>",
+        )
+    rows = [
+        "<tr>" + _td(f"<code>{_short(item.study_id)}</code>")
+        + _td(_e(item.outcome)) + _td(_e(item.reason), "l w") + "</tr>"
+        for item in assessment.evidence
+    ]
+    return _section(
+        "Current assessment", "versioned interpretation",
+        f'<p class="say">{_e(assessment.reason)}</p>'
+        f"<p><b>Use:</b> {_e(assessment.usage.reason)} No deployment is authorized.</p>"
+        f"<p>Historical mark: <b>{_e(entry.status)}</b>. Original records are unchanged. "
+        f"Policy <code>{_e(assessment.policy)}</code>; assessment "
+        f"<code>{_short(assessment.id)}</code>.</p>"
+        + (_table("Recorded evidence, assessed separately", ("Study", "Outcome", "Reason"),
+                  rows, left=(0, 1, 2)) if rows else "")
+        + "<p>Different runtime or holdout hashes do not prove independence. Results are "
+        "not pooled. Bounds assume independent cases and a fixed evaluation plan. "
+        "Checksums establish integrity, not evidence authenticity.</p>",
     )
 
 
@@ -551,18 +575,21 @@ def _dial_section(entry: LeverEntry) -> str:
             "exploratory",
             f"<p>No dial recorded: no dose-response was measured for this entry.{claimed}</p>",
         )
-    level = _level(1 - dial.rule.alpha)
+    level = _level(dial.points[0].inference.target.confidence)
     window = dial.window
+    window_label = "observed candidate region" if dial.discovery else "working window"
     key = (
         f'<p class="dkey"><span>{_KEY_TARGET}target effect</span>'
         f"<span>{_KEY_REGRESSION}regression effect</span>"
         + (
-            f"<span><i></i>working window {_num(window.low)} to {_num(window.high)}</span>"
+            f"<span><i></i>{window_label} {_num(window.low)} to {_num(window.high)}</span>"
             if window is not None
             else ""
         )
         + f"<br>Bands are {level} intervals over cases."
-        + ("" if window is not None else " No working window was found.")
+        + ("" if window is not None else f" No {window_label} was found.")
+        + (" Bands describe uncertainty; candidate selection uses observed development thresholds."
+           if dial.discovery else "")
         + "</p>"
     )
     truncated = "scored as failures" if dial.truncation == "fail" else "left unscored"
@@ -573,8 +600,38 @@ def _dial_section(entry: LeverEntry) -> str:
         f"establish anything. {_plural(dial.cases, 'development case')}, "
         f"seeds {', '.join(str(seed) for seed in dial.seeds)}; outputs cut off at the token "
         f"limit are {truncated}; runtime <code>{_short(dial.runtime_fingerprint)}</code>.</p>"
-        f'<div class="dial"><div>{_dial_svg(dial)}{key}</div><div>{_headline(dial)}</div></div>'
+        + _discovery_summary(dial)
+        + f'<div class="dial"><div>{_dial_svg(dial)}{key}</div><div>{_headline(dial)}</div></div>'
         + _dial_table(dial, level),
+    )
+
+
+def _discovery_summary(dial: Dial) -> str:
+    choice = dial.discovery
+    if choice is None:
+        return ""
+    override = (
+        f"<p>Operator nomination: {_num(dial.nominated)}. "
+        "The original suggestion is retained below.</p>"
+        if dial.nominated is not None and dial.nominated != choice.suggested_strength else ""
+    )
+    suggested = ("No candidate suggested" if choice.suggested_strength is None else
+                 f"Provisional candidate: strength {_num(choice.suggested_strength)}")
+    missing = len(set(choice.requested_strengths) - {p.strength for p in dial.points})
+    missing_note = (
+        f"<p>{missing} requested strength(s) have no complete measurement; "
+        "candidate regions do not bridge them.</p>" if missing else ""
+    )
+    return (
+        override + f'<p class="say"><b>{suggested}.</b> {_e(choice.reason)}</p>'
+        f"<p><b>Next:</b> {_e(choice.next_step_reason)}</p>"
+        f"<p>Observed selection limits: target gain at least "
+        f"{choice.rule.minimum_target_gain * 100:g} pp; newly broken regression cases at most "
+        f"{choice.rule.maximum_new_failure_rate * 100:g}%. A case counts as newly broken "
+        "if it regressed in any measured seed. "
+        "These are development limits, not population guarantees. "
+        "Regions cover tested strengths; untested doses remain unknown.</p>"
+        + missing_note
     )
 
 
@@ -596,6 +653,18 @@ def _headline(dial: Dial) -> str:
             _pct(dial.baseline_regression_rate) + arrow + _pct(point.regression_rate),
         ),
     ]
+    if point.discovery is not None:
+        metrics = point.discovery
+        effects = metrics.target_seed_effects
+        figures[0] = (
+            "Observed target gain", f"{point.inference.target.mean_difference * 100:+.1f} pp",
+        )
+        figures += [
+            ("Newly broken regression cases",
+             f"{metrics.newly_broken_cases} / {metrics.regression_cases}"),
+            ("Target gain across seeds",
+             f"{min(effects) * 100:+.1f} to {max(effects) * 100:+.1f} pp"),
+        ]
     if point.finish_rate is not None:
         before = (
             "not recorded" if dial.baseline_finish_rate is None else _pct(dial.baseline_finish_rate)
@@ -639,6 +708,8 @@ def _dial_table(dial: Dial, level: str) -> str:
         original.append(blank)
     head += ["Selectivity", "Note"]
     original += [blank, "unedited"]
+    if dial.discovery is not None:
+        head[-2] = "Newly broken regression cases"
 
     def row(cells: Sequence[str], opening: str = "<tr>") -> str:
         numbers = "".join(_td(cell) for cell in cells[:-1])
@@ -662,7 +733,11 @@ def _dial_table(dial: Dial, level: str) -> str:
                 if point.accuracy_when_finished is None
                 else _pct(point.accuracy_when_finished)
             )
-        cells.append(blank if point.selectivity is None else f"{point.selectivity:,.2f}")
+        cells.append(
+            f"{point.discovery.newly_broken_cases} / {point.discovery.regression_cases}"
+            if point.discovery is not None else
+            (blank if point.selectivity is None else f"{point.selectivity:,.2f}")
+        )
         nominated = point.strength == dial.nominated
         notes = ["nominated"] if nominated else []
         if window is not None and window.low <= point.strength <= window.high:
@@ -850,24 +925,25 @@ def _verdict_section(entry: LeverEntry) -> str:
             f'<p class="say">{_why(verdict)} Nothing on this sheet is established.</p>',
         )
     assessment, status = verdict.assessment, entry.status
-    if status == "inked":
-        consequence = "This verdict inks the entry."
-    elif status == "struck":
-        consequence = (
-            "This verdict strikes the entry, which stays on the map as a tested place that "
-            "did not hold."
-        )
-    else:
-        consequence = _why(verdict) + " The entry stays in pencil."
+    consequence = (
+        f"Historical mark: {_e(status)}. {_why(verdict)} "
+        "These are the original policy's conclusions; see the current assessment above."
+    )
     controls = ", ".join(_e(name, 120) for name in verdict.controls) or "none registered"
     comparators = ", ".join(_e(name, 120) for name in verdict.comparators) or "none registered"
     body = [
-        f'<p class="say"><b>{_LABEL[status]}.</b> {_OUTCOME[assessment.verdict]} '
+        f'<p class="say"><b>Recorded verdict.</b> {_OUTCOME[assessment.verdict]} '
         f"{_RECOMMENDATION[assessment.recommendation]} {consequence}</p>"
         "<p>The candidate had to beat the unedited original and every registered reference. "
         f"Controls: {controls}. Comparators: {comparators}.</p>"
     ]
     rule = verdict.inference_rule
+    if rule is None or rule.schema_version == "nrly-inference/1":
+        body.append("<p>Legacy inference: bootstrap intervals can collapse on constant samples. "
+                    "Recorded support is not current-policy support.</p>")
+    else:
+        body.append("<p>Finite-sample bounds cover both roles across registered references. "
+                    "The sign test is descriptive and does not decide the mean-effect claim.</p>")
     pairs = assessment.inference[:_MAX_REFERENCES]
     if pairs:
         level = _level(pairs[0].target.confidence)
@@ -920,7 +996,8 @@ def _verdict_section(entry: LeverEntry) -> str:
             else (f"registered margin {rule.regression_margin * 100:g} pp")
         )
         body.append(
-            f"<p>Regression non-inferiority against {_reference(base.reference)}: <b>{result}"
+            f"<p>Recorded regression non-inferiority against {_reference(base.reference)}: "
+            f"<b>{result}"
             f"</b>. Effect {_effect(base.regression)} pp, sign test p "
             f"{_p(base.regression.sign_test_p)}, {margin}.</p>"
         )
@@ -948,7 +1025,7 @@ def _verdict_section(entry: LeverEntry) -> str:
         if rule is None
         else (
             f"alpha {rule.alpha:g}, margin {rule.regression_margin * 100:g} pp, "
-            f"{rule.resamples} resamples"
+            f"{rule.schema_version}"
         )
     )
     truncated = "scored as failures" if verdict.truncation == "fail" else "left unscored"
@@ -983,30 +1060,25 @@ def _verdict_section(entry: LeverEntry) -> str:
             + (f"<li>{_plural(more, 'further issue')} not shown.</li>" if more else "")
             + "</ul>"
         )
-    return _section("Verdict", "held out", "".join(body))
+    return _section("Recorded verdict", "historical policy", "".join(body))
 
 
 def _replication_section(entry: LeverEntry) -> str:
     body = []
     verdict = entry.verdict
     if verdict is not None and entry.replications:
-        supported, independent = _support(entry)
+        supported = sum(assess_evidence(r).outcome == "supported" for r in entry.replications)
         rows = []
         for record in entry.replications:
-            outcome = verdict_status(record)
-            if outcome == "inked":
-                result = "supported the edit"
-            elif outcome == "struck":
-                result = "did not support the edit"
-            else:
-                result = "does not count. " + _why(record)
+            reviewed = assess_evidence(record)
+            result = _e(reviewed.outcome) + ". " + _e(reviewed.reason)
             same = record.runtime_fingerprint == verdict.runtime_fingerprint
             rows.append(
                 "<tr>"
                 + _td(f"<code>{_short(record.study_id)}</code>")
                 + _td(
                     f"<code>{_short(record.runtime_fingerprint)}</code> "
-                    + ("same as first study" if same else "independent"),
+                    + ("same as first study" if same else "different runtime"),
                     "l",
                 )
                 + _td(
@@ -1018,12 +1090,10 @@ def _replication_section(entry: LeverEntry) -> str:
                 + _td(result, "l w")
                 + "</tr>"
             )
-        weighs = entry.status == "inked"
         body.append(
-            f"<p>{_plural(len(entry.replications), 'replication')}. {supported} supported the "
-            f"edit, on {_plural(independent, 'runtime')} independent of the first study."
-            + (" Independent support sets the weight of the ink." if weighs else "")
-            + "</p>"
+            f"<p>{_plural(len(entry.replications), 'replication')}. {supported} supported "
+            "under the current policy. Runtime differences are not proof of independence; "
+            "replications do not add votes or visual certainty.</p>"
             + _table(
                 "",
                 ("Study", "Runtime", "Held-out cases", "Seeds", "Finished", "Result"),
@@ -1217,15 +1287,16 @@ _KEY_REGRESSION = (
 _FILTER = (
     '<div class="flt" role="group" aria-label="Show entries by status"><span>Show</span>'
     '<label><input type="radio" name="f" id="f-a" checked>all</label>'
-    '<label><input type="radio" name="f" id="f-i">inked</label>'
-    '<label><input type="radio" name="f" id="f-p">pencil</label>'
-    '<label><input type="radio" name="f" id="f-s">struck</label></div>'
+    '<label><input type="radio" name="f" id="f-i">supported</label>'
+    '<label><input type="radio" name="f" id="f-p">unresolved</label>'
+    '<label><input type="radio" name="f" id="f-s">adverse</label></div>'
 )
 _FOOTER = (
     "<footer>Offline page; it loads nothing. Counts and aggregates only: prompts, expected "
     "answers, case content and weight values are not included. A dial is exploratory "
-    "development evidence and selects a strength. Only a registered held-out verdict inks "
-    "an entry, and a struck entry stays on the map.</footer>"
+    "development evidence and selects a strength. Current assessments consider all recorded "
+    "studies; historical marks are retained separately. "
+    "Nothing here authorizes deployment.</footer>"
 )
 
 # One line of ASCII, so that no encoding or newline translation can change its hash.

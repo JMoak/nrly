@@ -126,6 +126,8 @@ def parser() -> argparse.ArgumentParser:
             "portable-patch",
             "lever",
             "recipe",
+            "lever-assessment",
+            "lever-execution-plan",
             "lever-derive-request",
             "lever-dial-request",
             "lever-referee-request",
@@ -236,13 +238,17 @@ def execute(args: argparse.Namespace) -> int:
         from nrly.decision_handoff import ShadowHandoff
         from nrly.deployment import PatchManifest, PortablePatchManifest
         from nrly.lever_app import DeriveRequest, DialRequest, LegendRequest, RefereeRequest
+        from nrly.lever_assessment import LeverAssessment
         from nrly.lever_contracts import LeverEntry, RecipeSpec
+        from nrly.lever_planning import LeverExecutionPlan
         from nrly.lineage import EditRevision
         from nrly.study_contracts import ComparatorSpec
 
         models: dict[str, type[BaseModel]] = {
             "portable-patch": PortablePatchManifest,
             "lever": LeverEntry,
+            "lever-assessment": LeverAssessment,
+            "lever-execution-plan": LeverExecutionPlan,
             "recipe": RecipeSpec,
             "lever-derive-request": DeriveRequest,
             "lever-dial-request": DialRequest,

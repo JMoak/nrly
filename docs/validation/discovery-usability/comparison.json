@@ -1,0 +1,53 @@
+{
+  "scope": "Retrospective development reanalysis; same real-model outputs, no new inference or confirmation.",
+  "comparisons": [
+    {
+      "source_entry": "a75b3420b02305201edbd565627504d547eb5511aca2656ebbfdf1c7467c4d2f",
+      "source_runs": [
+        "0cfe034262c045e7943738868b2b9821",
+        "1a1b55d5554241bd885cc73f696a81ac",
+        "3ff6e948c5a94637b85e9fcfc58bd701",
+        "88cbb9e1ea844b85ad7f0d71c0e80a4f",
+        "b493d283139b4cfa800ecacdcc6d1a9b",
+        "eac84290ffbf432c8665056f8e4c854d"
+      ],
+      "cases": 40,
+      "seeds": 1,
+      "before_nominated": null,
+      "after_nominated": 3.0,
+      "next_step": "plan_confirmation",
+      "reason": "Suggested from 4 adjacent eligible strength(s), favoring the best worst-seed gain, then mean gain, then the smaller edit. This is development evidence; confirmation has not been established.",
+      "newly_broken_cases": {
+        "0.5": 0,
+        "1.0": 0,
+        "1.5": 0,
+        "2.0": 0,
+        "3.0": 0
+      }
+    },
+    {
+      "source_entry": "7676a13be7b6791173821943c95e5ef5cef9bd237aa1a01a778ca6d4e56afff7",
+      "source_runs": [
+        "2ab13a405b50469e8e8295c0b2330b78",
+        "2f77463a6c2e4c93bbf43c4f4e4c8913",
+        "3189e532d86b49ce87a31094922719c4",
+        "50b50056c9ac45dd9e1603800cb61ba5",
+        "67f217e24e0d4fb9a711a0bbd11e266a",
+        "a632875f1c234aa08096ef23ce39fece"
+      ],
+      "cases": 40,
+      "seeds": 1,
+      "before_nominated": null,
+      "after_nominated": 3.0,
+      "next_step": "test_neighboring_strengths",
+      "reason": "Suggested from 1 adjacent eligible strength(s), favoring the best worst-seed gain, then mean gain, then the smaller edit. This is development evidence; confirmation has not been established.",
+      "newly_broken_cases": {
+        "0.5": 0,
+        "1.0": 0,
+        "1.5": 0,
+        "2.0": 0,
+        "3.0": 0
+      }
+    }
+  ]
+}

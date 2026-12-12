@@ -25,7 +25,9 @@ from nrly.decision_contracts import DecisionAssessment, DecisionProtocol, Decisi
 from nrly.decision_handoff import ShadowHandoff
 from nrly.deployment import PatchManifest, PortablePatchManifest
 from nrly.lever_app import DeriveRequest, DialRequest, LegendRequest, RefereeRequest
+from nrly.lever_assessment import LeverAssessment
 from nrly.lever_contracts import LeverEntry, RecipeSpec
+from nrly.lever_planning import LeverExecutionPlan
 from nrly.lineage import EditRevision, SequentialReport
 from nrly.study_contracts import (
     AttemptRecord,
@@ -52,6 +54,8 @@ SCHEMAS: dict[str, type[BaseModel]] = {
     "patch": PatchManifest,
     "portable-patch": PortablePatchManifest,
     "lever": LeverEntry,
+    "lever-assessment": LeverAssessment,
+    "lever-execution-plan": LeverExecutionPlan,
     "recipe": RecipeSpec,
     "lever-derive-request": DeriveRequest,
     "lever-dial-request": DialRequest,

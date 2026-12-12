@@ -13,7 +13,7 @@ from nrly.evaluation.statistics import (
 )
 from nrly.study_contracts import InferenceRule, PairedInference
 
-RULE = InferenceRule(resamples=2000)
+RULE = InferenceRule(schema_version="nrly-inference/1", resamples=2000)
 
 
 def test_sign_test_matches_exact_binomial_tails() -> None:
@@ -101,7 +101,7 @@ def test_inference_flags_superiority_harm_and_non_inferiority() -> None:
 
 
 def test_zero_margin_still_accepts_an_unchanged_regression_set() -> None:
-    rule = InferenceRule(regression_margin=0, resamples=1000)
+    rule = InferenceRule(schema_version="nrly-inference/1", regression_margin=0, resamples=1000)
     assert _pair("baseline", [1] * 8, [0] * 8, rule).regression_non_inferior
 
 

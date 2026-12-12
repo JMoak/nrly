@@ -72,7 +72,7 @@ SITE = LeverSite(
 SPARE = LeverSite(
     parameter="model.layers.4.mlp.down_proj.weight", module="model.layers.4.mlp", layer=4
 )
-RULE = InferenceRule(resamples=1000)
+RULE = InferenceRule(schema_version="nrly-inference/1", resamples=1000)
 IDENTITY_FIELDS = ("base", "behavior", "sites", "name", "derivation")
 
 
@@ -1047,6 +1047,7 @@ def _build(
     truncation: str = "unscored",
 ) -> Dial:
     return build_dial(
+        discovery=None,  # compatibility coverage for the historical selection rule
         rule=rule,
         truncation=truncation,  # type: ignore[arg-type]
         generation=GenerationSpec(max_new_tokens=64),
@@ -1156,7 +1157,7 @@ def test_dial_nomination_ties_prefer_the_smallest_absolute_strength() -> None:
 
 
 def test_dial_selectivity_is_undefined_without_a_margin_or_a_cost() -> None:
-    strict = InferenceRule(regression_margin=0, resamples=1000)
+    strict = InferenceRule(schema_version="nrly-inference/1", regression_margin=0, resamples=1000)
     dial = _build({1.0: HELPS, 2.0: HELPS, 3.0: BREAKS}, rule=strict)
     assert [point.selectivity for point in dial.points] == [None, None, pytest.approx(2.0)]
     assert dial.window == StrengthWindow(low=1.0, high=2.0, points=2)

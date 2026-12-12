@@ -1,0 +1,190 @@
+{
+  "$defs": {
+    "EvidenceAssessment": {
+      "additionalProperties": false,
+      "properties": {
+        "evidence_digest": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Evidence Digest",
+          "type": "string"
+        },
+        "study_id": {
+          "pattern": "^[0-9a-f]{32}$",
+          "title": "Study Id",
+          "type": "string"
+        },
+        "context": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Context"
+        },
+        "holdout_digest": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Holdout Digest",
+          "type": "string"
+        },
+        "runtime_fingerprint": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Runtime Fingerprint",
+          "type": "string"
+        },
+        "outcome": {
+          "enum": [
+            "inconclusive",
+            "supported",
+            "contradicted",
+            "harmful",
+            "incomplete",
+            "legacy",
+            "fixture"
+          ],
+          "title": "Outcome",
+          "type": "string"
+        },
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "evidence_digest",
+        "study_id",
+        "context",
+        "holdout_digest",
+        "runtime_fingerprint",
+        "outcome",
+        "reason"
+      ],
+      "title": "EvidenceAssessment",
+      "type": "object"
+    },
+    "UsageDecision": {
+      "additionalProperties": false,
+      "properties": {
+        "policy": {
+          "const": "nrly-research-usage/1",
+          "default": "nrly-research-usage/1",
+          "title": "Policy",
+          "type": "string"
+        },
+        "action": {
+          "enum": [
+            "continue_research",
+            "shadow_evaluation_only",
+            "resolve_conflict",
+            "retain_original"
+          ],
+          "title": "Action",
+          "type": "string"
+        },
+        "promotion_authorized": {
+          "const": false,
+          "default": false,
+          "title": "Promotion Authorized",
+          "type": "boolean"
+        },
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "action",
+        "reason"
+      ],
+      "title": "UsageDecision",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "nrly-lever-assessment/1",
+      "default": "nrly-lever-assessment/1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "policy": {
+      "const": "nrly-evidence-policy/1",
+      "default": "nrly-evidence-policy/1",
+      "title": "Policy",
+      "type": "string"
+    },
+    "entry_id": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Entry Id",
+      "type": "string"
+    },
+    "standing": {
+      "enum": [
+        "unassessed",
+        "inconclusive",
+        "supported",
+        "contested",
+        "contradicted",
+        "harmful"
+      ],
+      "title": "Standing",
+      "type": "string"
+    },
+    "reason": {
+      "title": "Reason",
+      "type": "string"
+    },
+    "evidence": {
+      "items": {
+        "$ref": "#/$defs/EvidenceAssessment"
+      },
+      "maxItems": 65,
+      "title": "Evidence",
+      "type": "array"
+    },
+    "usage": {
+      "$ref": "#/$defs/UsageDecision"
+    },
+    "evidence_groups": {
+      "minimum": 0,
+      "title": "Evidence Groups",
+      "type": "integer"
+    },
+    "assumptions": {
+      "default": [
+        "Cases are independent draws from the declared task distribution; not verified by nrly.",
+        "Candidate and sample size were fixed before evaluation; no optional stopping.",
+        "Coverage is per study, not across a map, repeated studies, or adaptive searches.",
+        "A holdout reused to select candidates does not provide fresh confirmation.",
+        "Different runtime or holdout hashes do not prove independent experiments.",
+        "Checksums establish integrity, not authenticity of imported evidence."
+      ],
+      "items": {
+        "type": "string"
+      },
+      "title": "Assumptions",
+      "type": "array"
+    },
+    "id": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "entry_id",
+    "standing",
+    "reason",
+    "evidence",
+    "usage",
+    "evidence_groups",
+    "id"
+  ],
+  "title": "LeverAssessment",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

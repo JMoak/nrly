@@ -67,14 +67,16 @@ Study schema 0.3 adds three opt-in registrations. Studies that do not use them, 
   Such reports and assessments identify their policy as `nrly-scorers/3`. Teacher-forced
   diagnostics, failed inference, missing samples and integrity failures remain unscored.
   Use this when running to the token limit is the behaviour under study.
-- `inference` registers a paired rule. Cases are the independent unit: each contributes
-  its mean paired difference across the registered seeds. The interval is a percentile
-  bootstrap over cases, and the p-value is an exact two-sided sign test on the nonzero
-  case differences. The verdict is `observed_improvement` only when the target effect is
-  superior to the original and to every registered control and comparator, and the
-  regression effect against the original is non-inferior within the registered margin.
-  One flipped case among many no longer yields `regressed`. At least six target and six
-  regression cases are required in both the development set and the holdout.
+- `inference` registers a paired rule. Cases are the independent unit; repeated seeds
+  are averaged within each case. New rules default to `nrly-inference/2`: finite-sample
+  empirical Bernstein bounds, with simultaneous coverage across both roles and all
+  registered references within one study. Identical outcomes do not imply certainty.
+  `observed_improvement` requires target superiority over every reference and regression
+  non-inferiority against the original within the registered margin. The exact sign test
+  remains descriptive. Explicit `nrly-inference/1` retains the original percentile
+  bootstrap and sign-test rule for replay, including its constant-sample limitation.
+  At least six cases per role are required; many more can be needed for useful power.
+  See [the evidence policy](evidence-policy.md) for the formula and assumptions.
 - A comparator of `kind: "generation"` runs the unedited model under registered decoding
   settings. Its seed is replaced by each study seed.
 
@@ -87,7 +89,7 @@ map uses these studies.
 
 A completed, fully scored and comparable study can return the scientific verdict
 `inconclusive` when the candidate improves on the base but does not beat every
-registered comparator. That is valid negative evidence: discovery attempts have
+registered comparator. That is a valid inconclusive result: discovery attempts have
 status `succeeded`, and final evaluations have no lifecycle error, while the
 recommendation remains `retain_original`. Such a discovery attempt may be
 nominated for sealed final evaluation by the operator. Completing execution never

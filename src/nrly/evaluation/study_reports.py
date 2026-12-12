@@ -215,7 +215,10 @@ def assess_study_arms(spec: StudySpec, arms: list[tuple[str, RunRecord]]) -> Stu
                 )
                 if rule is not None:
                     inference.append(
-                        paired_inference(reference, target_deltas, regression_deltas, rule)
+                        paired_inference(
+                            reference, target_deltas, regression_deltas, rule,
+                            comparisons=len(names) - 1,
+                        )
                     )
             base = comparisons[0]
             if rule is not None:
