@@ -29,11 +29,14 @@ MAX_MEMBER_BYTES = 16 * 1024 * 1024
 MAX_ARCHIVE_BYTES = 128 * 1024 * 1024
 
 INSTALLED_CHECK = r'''
+import contextlib
+import io
 import json
 import sys
 from pathlib import Path
 
 import nrly
+from nrly.cli import execute, parser
 from nrly.contracts import CaseSpec, ExperimentSpec, ProgramSpec
 from nrly.runner import Runner
 
@@ -41,6 +44,16 @@ target, expected_version = Path(sys.argv[1]).resolve(), sys.argv[2]
 module = Path(nrly.__file__).resolve()
 if not module.is_relative_to(target) or nrly.__version__ != expected_version:
     raise RuntimeError("verification imported the wrong nrly installation or version")
+example = io.StringIO()
+with contextlib.redirect_stdout(example):
+    status = execute(parser().parse_args([
+        "--root", "unused", "lever", "explore", "--example", "--page", "example.html",
+    ]))
+if (
+    status or Path("unused").exists() or json.loads(example.getvalue())["cases"] != 40
+    or "Dial explorer" not in Path("example.html").read_text(encoding="utf-8")
+):
+    raise RuntimeError("installed wheel could not explore the bundled dial offline")
 case = CaseSpec(id="sum", input="[2,4]", expected="6", scorer="numeric")
 base = ExperimentSpec(name="installed wheel original", cases=[case])
 with Runner(Path("runs")) as runner:
@@ -69,6 +82,7 @@ if len(changes) != 1 or changes[0].changed_elements != 2:
     raise RuntimeError("installed wheel is missing real weight-change evidence")
 print(json.dumps({
     "version": nrly.__version__, "module": str(module), "outside_checkout": True,
+    "offline_example_verified": True,
     "scope": "engineering_fixture", "outputs": [run.samples[0].output for run in runs],
     "run_ids": [run.id for run in runs], "base_fingerprint": original.model_identity.fingerprint,
     "changed_elements": changes[0].changed_elements,

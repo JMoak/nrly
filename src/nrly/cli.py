@@ -128,6 +128,9 @@ def parser() -> argparse.ArgumentParser:
             "recipe",
             "lever-assessment",
             "lever-execution-plan",
+            "dial",
+            "dial-exploration",
+            "dial-influence",
             "lever-derive-request",
             "lever-dial-request",
             "lever-referee-request",
@@ -237,9 +240,11 @@ def execute(args: argparse.Namespace) -> int:
         from nrly.decision_contracts import DecisionAssessment, DecisionProtocol, DecisionRun
         from nrly.decision_handoff import ShadowHandoff
         from nrly.deployment import PatchManifest, PortablePatchManifest
+        from nrly.dial_influence import DialInfluence
+        from nrly.exploration import DialExploration
         from nrly.lever_app import DeriveRequest, DialRequest, LegendRequest, RefereeRequest
         from nrly.lever_assessment import LeverAssessment
-        from nrly.lever_contracts import LeverEntry, RecipeSpec
+        from nrly.lever_contracts import Dial, LeverEntry, RecipeSpec
         from nrly.lever_planning import LeverExecutionPlan
         from nrly.lineage import EditRevision
         from nrly.study_contracts import ComparatorSpec
@@ -247,6 +252,9 @@ def execute(args: argparse.Namespace) -> int:
         models: dict[str, type[BaseModel]] = {
             "portable-patch": PortablePatchManifest,
             "lever": LeverEntry,
+            "dial": Dial,
+            "dial-exploration": DialExploration,
+            "dial-influence": DialInfluence,
             "lever-assessment": LeverAssessment,
             "lever-execution-plan": LeverExecutionPlan,
             "recipe": RecipeSpec,

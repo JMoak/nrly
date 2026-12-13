@@ -198,6 +198,10 @@ class Dial(Contract):
     window: StrengthWindow | None = None
     nominated: float | None = None
     discovery: DiscoverySelection | None = Field(default=None, exclude_if=lambda v: v is None)
+    # A commitment to local execution history. Only incremental execution needs the receipt.
+    receipt_digest: str | None = Field(
+        default=None, pattern=_DIGEST, exclude_if=lambda v: v is None
+    )
 
     @model_validator(mode="after")
     def ordered(self) -> Dial:

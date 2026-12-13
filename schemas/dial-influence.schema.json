@@ -1,0 +1,270 @@
+{
+  "$defs": {
+    "DiscoveryRule": {
+      "additionalProperties": false,
+      "description": "Observed development thresholds for choosing what to test next, not confidence.",
+      "properties": {
+        "schema_version": {
+          "const": "nrly-discovery/1",
+          "default": "nrly-discovery/1",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "minimum_target_gain": {
+          "default": 0.02,
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "title": "Minimum Target Gain",
+          "type": "number"
+        },
+        "maximum_new_failure_rate": {
+          "default": 0.02,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Maximum New Failure Rate",
+          "type": "number"
+        }
+      },
+      "title": "DiscoveryRule",
+      "type": "object"
+    },
+    "PivotalCase": {
+      "additionalProperties": false,
+      "description": "One-based development request position and decision when omitted.",
+      "properties": {
+        "position": {
+          "maximum": 10000,
+          "minimum": 1,
+          "title": "Position",
+          "type": "integer"
+        },
+        "role": {
+          "enum": [
+            "target",
+            "regression"
+          ],
+          "title": "Role",
+          "type": "string"
+        },
+        "suggested_strength": {
+          "anyOf": [
+            {
+              "maximum": 16,
+              "minimum": -16,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Suggested Strength"
+        },
+        "next_step": {
+          "enum": [
+            "plan_confirmation",
+            "test_neighboring_strengths",
+            "repeat_seeds",
+            "review_regressions",
+            "revise_direction"
+          ],
+          "title": "Next Step",
+          "type": "string"
+        }
+      },
+      "required": [
+        "position",
+        "role",
+        "suggested_strength",
+        "next_step"
+      ],
+      "title": "PivotalCase",
+      "type": "object"
+    },
+    "RecommendationCount": {
+      "additionalProperties": false,
+      "properties": {
+        "strength": {
+          "anyOf": [
+            {
+              "maximum": 16,
+              "minimum": -16,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Strength"
+        },
+        "cases": {
+          "maximum": 10000,
+          "minimum": 1,
+          "title": "Cases",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "strength",
+        "cases"
+      ],
+      "title": "RecommendationCount",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "nrly-dial-influence/1",
+      "default": "nrly-dial-influence/1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "evidence": {
+      "const": "exploratory_development",
+      "default": "exploratory_development",
+      "title": "Evidence",
+      "type": "string"
+    },
+    "scope": {
+      "enum": [
+        "engineering_fixture",
+        "real_model"
+      ],
+      "title": "Scope",
+      "type": "string"
+    },
+    "entry_id": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Entry Id",
+      "type": "string"
+    },
+    "dial_digest": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Dial Digest",
+      "type": "string"
+    },
+    "rule": {
+      "$ref": "#/$defs/DiscoveryRule"
+    },
+    "cases": {
+      "maximum": 10000,
+      "minimum": 4,
+      "title": "Cases",
+      "type": "integer"
+    },
+    "target_cases": {
+      "maximum": 9998,
+      "minimum": 2,
+      "title": "Target Cases",
+      "type": "integer"
+    },
+    "regression_cases": {
+      "maximum": 9998,
+      "minimum": 2,
+      "title": "Regression Cases",
+      "type": "integer"
+    },
+    "recorded_nomination": {
+      "anyOf": [
+        {
+          "maximum": 16,
+          "minimum": -16,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Recorded Nomination"
+    },
+    "suggested_strength": {
+      "anyOf": [
+        {
+          "maximum": 16,
+          "minimum": -16,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Suggested Strength"
+    },
+    "next_step": {
+      "enum": [
+        "plan_confirmation",
+        "test_neighboring_strengths",
+        "repeat_seeds",
+        "review_regressions",
+        "revise_direction"
+      ],
+      "title": "Next Step",
+      "type": "string"
+    },
+    "strength_changes": {
+      "maximum": 10000,
+      "minimum": 0,
+      "title": "Strength Changes",
+      "type": "integer"
+    },
+    "next_step_changes": {
+      "maximum": 10000,
+      "minimum": 0,
+      "title": "Next Step Changes",
+      "type": "integer"
+    },
+    "changed_cases": {
+      "maximum": 10000,
+      "minimum": 0,
+      "title": "Changed Cases",
+      "type": "integer"
+    },
+    "recommendations": {
+      "items": {
+        "$ref": "#/$defs/RecommendationCount"
+      },
+      "maxItems": 33,
+      "minItems": 1,
+      "title": "Recommendations",
+      "type": "array"
+    },
+    "pivotal_cases": {
+      "items": {
+        "$ref": "#/$defs/PivotalCase"
+      },
+      "maxItems": 12,
+      "title": "Pivotal Cases",
+      "type": "array"
+    },
+    "preview_truncated": {
+      "title": "Preview Truncated",
+      "type": "boolean"
+    },
+    "interpretation": {
+      "default": "Descriptive sensitivity only. Each calculation omits one development case across all seeds and arms and compares the algorithm's suggestion and next step. Positions start at 1 in the original request. Keep the full case set. These counts provide no independent confirmation.",
+      "title": "Interpretation",
+      "type": "string"
+    }
+  },
+  "required": [
+    "scope",
+    "entry_id",
+    "dial_digest",
+    "rule",
+    "cases",
+    "target_cases",
+    "regression_cases",
+    "recorded_nomination",
+    "suggested_strength",
+    "next_step",
+    "strength_changes",
+    "next_step_changes",
+    "changed_cases",
+    "recommendations",
+    "pivotal_cases",
+    "preview_truncated"
+  ],
+  "title": "DialInfluence",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

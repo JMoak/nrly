@@ -3,9 +3,23 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
-from typing import Literal
+from typing import Literal, NamedTuple
 
-from nrly.lever_contracts import DiscoveryRule, DiscoverySelection, DosePoint, StrengthWindow
+from nrly.lever_contracts import (
+    DiscoveryMetrics,
+    DiscoveryRule,
+    DiscoverySelection,
+    DosePoint,
+    StrengthWindow,
+)
+
+
+class SelectionPoint(NamedTuple):
+    """Only the observations needed to choose a development candidate."""
+
+    strength: float
+    gain: float
+    discovery: DiscoveryMetrics | None
 
 
 def select_candidate(
@@ -16,17 +30,34 @@ def select_candidate(
     sampled: bool,
 ) -> tuple[DiscoverySelection, StrengthWindow | None]:
     """Prefer adjacent eligible measurements; missing points and zero break a region."""
+    return select_observations(
+        [
+            SelectionPoint(p.strength, p.inference.target.mean_difference, p.discovery)
+            for p in points
+        ],
+        rule,
+        requested_strengths,
+        sampled=sampled,
+    )
+
+
+def select_observations(
+    points: Sequence[SelectionPoint],
+    rule: DiscoveryRule,
+    requested_strengths: Sequence[float],
+    *,
+    sampled: bool,
+) -> tuple[DiscoverySelection, StrengthWindow | None]:
+    """Shared selection for both measured dials and case sensitivity calculations."""
     measured = {point.strength: point for point in points}
-    runs: list[list[DosePoint]] = []
+    runs: list[list[SelectionPoint]] = []
     previous: float | None = None
     adjacent = False
     helped = False
     for strength in sorted(set(requested_strengths)):
         point = measured.get(strength)
         metrics = point.discovery if point else None
-        gains = (
-            point is not None and point.inference.target.mean_difference >= rule.minimum_target_gain
-        )
+        gains = point is not None and point.gain >= rule.minimum_target_gain
         helped = helped or gains
         eligible = bool(
             gains
@@ -61,11 +92,11 @@ def select_candidate(
             ),
         ), None
 
-    def rank(point: DosePoint) -> tuple[float, float, float, float]:
+    def rank(point: SelectionPoint) -> tuple[float, float, float, float]:
         assert point.discovery is not None
         return (
             min(point.discovery.target_seed_effects),
-            point.inference.target.mean_difference,
+            point.gain,
             -abs(point.strength),
             -point.strength,
         )

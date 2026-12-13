@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import os
 from collections.abc import Sequence
+from contextlib import ExitStack
 from pathlib import Path
 from typing import Any, Literal
 
@@ -31,7 +32,6 @@ from nrly.contracts import (
     NrlyError,
     PortableBase,
     ProgramSpec,
-    RunRecord,
     WeightOperationSpec,
     canonical_json,
     digest,
@@ -171,8 +171,14 @@ def scale_operations(
 
 def _plan(root: Path, levers: LeverMap, entry: LeverEntry) -> LeverPlan:
     origin = levers.history(entry.id)[0].id
-    raw = read_local_file(root / "levers" / "plans", f"{origin}.json", MAX_MANIFEST_BYTES)
-    plan = LeverPlan.model_validate_json(raw)
+    try:
+        raw = read_local_file(root / "levers" / "plans", f"{origin}.json", MAX_MANIFEST_BYTES)
+        plan = LeverPlan.model_validate_json(raw)
+    except (NrlyError, ValueError) as exc:
+        raise NrlyError(
+            "invalid_artifact", "The local lever plan is missing or invalid. Use the original "
+            "workspace or derive a new lever from its recipe.",
+        ) from exc
     if plan.entry_id != origin or plan.base != entry.base:
         raise NrlyError("plan_mismatch", "the stored plan belongs to another lever")
     return plan
@@ -260,9 +266,17 @@ def derive_lever(
 
 
 def dial_lever(
-    root: Path, entry_id: str, request: DialRequest, model_cache: Path | None = None
+    root: Path, entry_id: str, request: DialRequest, model_cache: Path | None = None,
+    *, reuse: bool = False,
 ) -> dict[str, Any]:
-    """Measure the lever at each strength on development cases and nominate one."""
+    """Measure development strengths. Reuse only explicitly requested verified local runs."""
+    from nrly.dial_reuse import (
+        RunReference,
+        dial_experiment,
+        dial_report,
+        prepare_reuse,
+        save_receipt,
+    )
     from nrly.lever_planning import plan_dial
 
     work = plan_dial(root, entry_id, request)
@@ -271,49 +285,61 @@ def dial_lever(
     if entry.verdict is not None:
         raise NrlyError("lever_refereed", "a refereed lever keeps the edit that was refereed")
     plan = _plan(root, levers, entry)
+    prior = prepare_reuse(root, entry, request, plan, collect=True) if reuse else None
+    preview = prior.preview(work) if prior is not None else None
+    refs = dict(prior.refs) if prior is not None else {}
     failed: list[dict[str, Any]] = []
-    with Runner(root, model_cache) as runner:
-        identity = _local_identity(runner, request.model, entry.base)
+    with ExitStack() as stack:
+        runner = None
+        if prior is not None and len(refs) == work.generation_runs:
+            identity = prior.identity
+        else:
+            runner = stack.enter_context(Runner(root, model_cache))
+            identity = _local_identity(runner, request.model, entry.base)
+            if prior is not None and identity != prior.identity:
+                raise NrlyError(
+                    "reuse_mismatch", "The loaded runtime differs from the recorded dial. "
+                    "Use the original runtime or run a fresh dial without reuse.",
+                )
 
-        def measure(program: ProgramSpec, seed: int) -> RunRecord:
-            return runner.wait(
-                runner.submit(
-                    ExperimentSpec(
-                        schema_version="0.3",
-                        name=f"dial {entry.behavior}"[:160],
-                        model=request.model,
-                        program=program,
-                        generation=request.generation.model_copy(update={"seed": seed}),
-                        cases=request.cases,
-                        budget=request.budget,
-                    )
-                ).id
-            )
-
-        def reports(program: ProgramSpec, label: str) -> list[EvaluationReport] | None:
+        def reports(program: ProgramSpec, strength: float | None) -> list[EvaluationReport] | None:
             collected = []
             for seed in request.seeds:
-                run = measure(program, seed)
+                key = (strength, seed)
+                if prior is not None and key in prior.reports:
+                    collected.append(prior.reports[key])
+                    continue
+                assert runner is not None
+                spec = dial_experiment(entry, request, program, seed)
+                run = runner.wait(runner.submit(spec).id)
                 report = evaluate_run(run, request.truncation)
                 if run.status != "succeeded" or not report.complete:
-                    failed.append(
-                        {
-                            "arm": label,
-                            "seed": seed,
-                            "run_id": run.id,
-                            "status": run.status,
-                            "error_code": run.error.code if run.error else None,
-                            "issues": report.issues[:5],
-                            # Unscored cases (for example token-limit truncation with no
-                            # registered policy) make a run unusable for a dial.
-                            "unscored": report.summary.unscored,
-                        }
-                    )
+                    detail: dict[str, Any] = {
+                        "arm": "baseline" if strength is None else f"strength={strength}",
+                        "seed": seed,
+                        "run_id": run.id,
+                        "status": run.status,
+                        "error_code": run.error.code if run.error else None,
+                        "unscored": report.summary.unscored,
+                    }
+                    if prior is None:
+                        detail["issues"] = report.issues[:5]
+                    elif strength is not None:
+                        detail["retry"] = (
+                            "This strength lacks a complete set of seeds. The previous dial "
+                            "is unchanged. Reuse the new revision to retry missing measurements."
+                        )
+                    failed.append(detail)
                     return None
-                collected.append(report)
+                if run.model_identity != identity or run.spec_digest != digest(spec):
+                    raise NrlyError("dial_mismatch", "measured run differs from the dial plan")
+                refs[key] = RunReference(
+                    strength=strength, seed=seed, run_id=run.id, run_digest=digest(run),
+                )
+                collected.append(dial_report(report))
             return collected
 
-        baseline = reports(ProgramSpec(expected_base=identity.fingerprint), "baseline")
+        baseline = reports(ProgramSpec(expected_base=identity.fingerprint), None)
         if baseline is None:
             detail = failed[-1]
             hint = (
@@ -326,10 +352,16 @@ def dial_lever(
         points: dict[float, tuple[str, list[EvaluationReport]]] = {}
         for strength in sorted(request.strengths):
             operations = scale_operations(plan.unit_operations, strength)
-            measured = reports(_program(operations, entry.base, identity), f"strength={strength}")
+            measured = reports(_program(operations, entry.base, identity), strength)
             if measured is not None:
                 points[strength] = (operations_digest(operations), measured)
     if not points:
+        if prior is not None:
+            raise NrlyError(
+                "dial_incomplete",
+                "No strength completed every seed. The previous dial is unchanged. "
+                f"Inspect run {failed[0]['run_id']} and retry from the previous entry.",
+            )
         raise NrlyError("dial_incomplete", "no tested strength completed; see the run store")
     dial = build_dial(
         rule=request.rule,
@@ -342,6 +374,8 @@ def dial_lever(
         discovery=request.discovery,
         requested_strengths=request.strengths,
     )
+    receipt = save_receipt(root, plan, request, baseline[0].scorer_version, refs)
+    dial = dial.model_copy(update={"receipt_digest": receipt})
     nominated = (
         scale_operations(plan.unit_operations, dial.nominated)
         if dial.nominated is not None
@@ -359,6 +393,7 @@ def dial_lever(
         "points": [point.model_dump(mode="json") for point in dial.points],
         "failed": failed,
         "work_plan": work.model_dump(mode="json"),
+        **({"reuse": preview} if preview is not None else {}),
     }
 
 

@@ -42,6 +42,12 @@ The ambition is a shared experimental language for weight-space programming. Tod
 
 ## First contact
 
+**Explore a recorded Qwen weight edit.** With nrly installed, run
+`nrly lever explore --example --page explorer.html` and open the file. Switch from
+**Recorded rule** to **One more loss**. The suggestion moves from strength 3 to
+3.5. Two more targets pass, and one previously correct answer breaks. The page
+works offline without a model download or GPU.
+
 Start with a small, real PyTorch network on the CPU. No model download or GPU is needed for this demo; setup installs Python dependencies, including PyTorch.
 
 Requires Git, [uv](https://docs.astral.sh/uv/), and Python 3.12+. **Windows with Python 3.13 is the validated environment.** Install from the checkout while registry releases are being prepared:
@@ -51,6 +57,7 @@ git clone https://github.com/JMoak/nrly.git
 cd nrly
 uv sync --python 3.13 --extra torch
 uv run --no-sync nrly doctor
+uv run --no-sync nrly lever explore --example --page explorer.html
 uv run --no-sync nrly demo --export .nrly/first-contact
 uv run --no-sync nrly replay .nrly/first-contact
 ```
@@ -131,6 +138,20 @@ cases against matched controls and cheaper alternatives such as a prompt change.
 The dial suggests provisional candidates from observed gains and newly broken cases,
 with a reason and next step. Add `--dry-run` to a dial or referee command to review
 execution counts and budget limits before loading a model.
+
+After a dial, use its returned `entry_id` to investigate a promising result.
+
+```sh
+nrly lever explore ENTRY --min-gain-pp 5 --page review.html
+nrly lever influence ENTRY --min-gain-pp 5
+nrly lever refine ENTRY --neighbors --dry-run
+```
+
+The first two commands use saved measurements. They show which edits qualify and
+whether leaving out a single development case changes the suggestion. Remove
+`--dry-run` from the last command to measure neighboring strengths around the
+recorded nomination. Nrly verifies earlier runs and executes only the missing work.
+See the [walkthrough and local data requirements](docs/levers.md#explore-a-saved-dial).
 
 Entries are named by their test and tensor, never by a meaning. The map separates
 **what happened**, **what the evidence supports**, and **what to do next**. Current

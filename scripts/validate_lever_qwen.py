@@ -136,9 +136,15 @@ def main() -> None:
     parser.add_argument("--cache", type=Path, default=Path(".cache/models"))
     parser.add_argument("--evidence", type=Path, help="write the shareable record here")
     parser.add_argument(
+        "--prepare-only", action="store_true",
+        help="write derive.json and dial.json for the CLI without loading a model",
+    )
+    parser.add_argument(
         "--layers", default="0-27", help="inclusive range of candidate MLP layers, e.g. 20-27"
     )
     args = parser.parse_args()
+    if args.prepare_only and args.evidence is not None:
+        parser.error("--prepare-only produces development inputs only, omit --evidence")
     first, last = (int(part) for part in args.layers.split("-"))
     if not 0 <= first <= last <= 27:
         raise ValueError("candidate layers must lie within 0-27")
@@ -184,12 +190,7 @@ def main() -> None:
     generation = GenerationSpec(max_new_tokens=8, temperature=0.0, enable_thinking=False)
     budget = BudgetSpec(wall_seconds=1800, max_cases=64, max_output_tokens=1024)
     rule = InferenceRule(regression_margin=0.05)
-    started = time.perf_counter()
-
-    stage("derive", prompts=len(recipe.positive) + len(recipe.negative), sites=len(recipe.sites))
-    derived = derive_lever(args.output, DeriveRequest(model=model, recipe=recipe), cache)
-    stage("derived", chosen=derived["chosen_site"], controls=derived["controls"])
-
+    derive_request = DeriveRequest(model=model, recipe=recipe)
     strengths = [0.5, 1.0, 1.5, 2.0, 3.0]
     # Elaborating past the token limit is the failure under study, so it is registered as
     # a scored failure instead of being left unscored.
@@ -197,6 +198,15 @@ def main() -> None:
         model=model, cases=development, strengths=strengths, generation=generation,
         seeds=[0], rule=rule, budget=budget, truncation="fail",
     )  # fmt: skip
+    if args.prepare_only:
+        for name, request in (("derive.json", derive_request), ("dial.json", dial_request)):
+            write_immutable(args.output, name, canonical_json(request).encode("utf-8"))
+        stage("prepared", directory=str(args.output), strengths=strengths, cases=len(development))
+        return
+    started = time.perf_counter()
+    stage("derive", prompts=len(recipe.positive) + len(recipe.negative), sites=len(recipe.sites))
+    derived = derive_lever(args.output, derive_request, cache)
+    stage("derived", chosen=derived["chosen_site"], controls=derived["controls"])
     stage("dial", strengths=strengths, cases=len(development))
     dialled = dial_lever(args.output, derived["entry_id"], dial_request, cache)
     stage("dialled", nominated=dialled["nominated"], window=dialled["window"])

@@ -1,0 +1,378 @@
+{
+  "$defs": {
+    "DiscoveryRule": {
+      "additionalProperties": false,
+      "description": "Observed development thresholds for choosing what to test next, not confidence.",
+      "properties": {
+        "schema_version": {
+          "const": "nrly-discovery/1",
+          "default": "nrly-discovery/1",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "minimum_target_gain": {
+          "default": 0.02,
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "title": "Minimum Target Gain",
+          "type": "number"
+        },
+        "maximum_new_failure_rate": {
+          "default": 0.02,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Maximum New Failure Rate",
+          "type": "number"
+        }
+      },
+      "title": "DiscoveryRule",
+      "type": "object"
+    },
+    "DiscoverySelection": {
+      "additionalProperties": false,
+      "description": "A reproducible development suggestion, kept even if an operator overrides it.",
+      "properties": {
+        "rule": {
+          "$ref": "#/$defs/DiscoveryRule"
+        },
+        "requested_strengths": {
+          "items": {
+            "type": "number"
+          },
+          "maxItems": 32,
+          "minItems": 1,
+          "title": "Requested Strengths",
+          "type": "array"
+        },
+        "suggested_strength": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Suggested Strength"
+        },
+        "eligible_strengths": {
+          "items": {
+            "type": "number"
+          },
+          "maxItems": 32,
+          "title": "Eligible Strengths",
+          "type": "array"
+        },
+        "reason": {
+          "maxLength": 1000,
+          "title": "Reason",
+          "type": "string"
+        },
+        "next_step": {
+          "enum": [
+            "plan_confirmation",
+            "test_neighboring_strengths",
+            "repeat_seeds",
+            "review_regressions",
+            "revise_direction"
+          ],
+          "title": "Next Step",
+          "type": "string"
+        },
+        "next_step_reason": {
+          "maxLength": 1000,
+          "title": "Next Step Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "rule",
+        "requested_strengths",
+        "suggested_strength",
+        "eligible_strengths",
+        "reason",
+        "next_step",
+        "next_step_reason"
+      ],
+      "title": "DiscoverySelection",
+      "type": "object"
+    },
+    "SensitivityScenario": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "enum": [
+            "recorded",
+            "zero_losses",
+            "higher_gain",
+            "one_more_loss",
+            "lower_gain"
+          ],
+          "title": "Name",
+          "type": "string"
+        },
+        "selection": {
+          "$ref": "#/$defs/DiscoverySelection"
+        },
+        "window": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/StrengthWindow"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "name",
+        "selection",
+        "window"
+      ],
+      "title": "SensitivityScenario",
+      "type": "object"
+    },
+    "StrengthWindow": {
+      "additionalProperties": false,
+      "description": "Longest run of adjacent tested strengths that help targets and spare regressions.",
+      "properties": {
+        "low": {
+          "title": "Low",
+          "type": "number"
+        },
+        "high": {
+          "title": "High",
+          "type": "number"
+        },
+        "points": {
+          "minimum": 1,
+          "title": "Points",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "low",
+        "high",
+        "points"
+      ],
+      "title": "StrengthWindow",
+      "type": "object"
+    },
+    "TradeoffPoint": {
+      "additionalProperties": false,
+      "description": "One requested strength. Missing measurements have no inferred scores.",
+      "properties": {
+        "strength": {
+          "maximum": 16,
+          "minimum": -16,
+          "title": "Strength",
+          "type": "number"
+        },
+        "measured": {
+          "title": "Measured",
+          "type": "boolean"
+        },
+        "target_gain": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": -1,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Target Gain"
+        },
+        "worst_seed_gain": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": -1,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Worst Seed Gain"
+        },
+        "newly_broken_cases": {
+          "anyOf": [
+            {
+              "maximum": 10000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Newly Broken Cases"
+        },
+        "new_failure_rate": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "New Failure Rate"
+        },
+        "eligible": {
+          "title": "Eligible",
+          "type": "boolean"
+        },
+        "on_frontier": {
+          "title": "On Frontier",
+          "type": "boolean"
+        },
+        "reasons": {
+          "items": {
+            "enum": [
+              "missing_measurement",
+              "below_target_gain",
+              "too_many_new_failures"
+            ],
+            "type": "string"
+          },
+          "maxItems": 2,
+          "title": "Reasons",
+          "type": "array"
+        }
+      },
+      "required": [
+        "strength",
+        "measured",
+        "target_gain",
+        "worst_seed_gain",
+        "newly_broken_cases",
+        "new_failure_rate",
+        "eligible",
+        "on_frontier",
+        "reasons"
+      ],
+      "title": "TradeoffPoint",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Observed tradeoffs on saved development cases. No new execution or confirmation.",
+  "properties": {
+    "schema_version": {
+      "const": "nrly-dial-exploration/1",
+      "default": "nrly-dial-exploration/1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "evidence": {
+      "const": "exploratory_development",
+      "default": "exploratory_development",
+      "title": "Evidence",
+      "type": "string"
+    },
+    "dial_digest": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Dial Digest",
+      "type": "string"
+    },
+    "cases": {
+      "maximum": 10000,
+      "minimum": 2,
+      "title": "Cases",
+      "type": "integer"
+    },
+    "seeds": {
+      "items": {
+        "type": "integer"
+      },
+      "maxItems": 32,
+      "minItems": 1,
+      "title": "Seeds",
+      "type": "array"
+    },
+    "regression_cases": {
+      "maximum": 10000,
+      "minimum": 1,
+      "title": "Regression Cases",
+      "type": "integer"
+    },
+    "recorded_nomination": {
+      "anyOf": [
+        {
+          "maximum": 16,
+          "minimum": -16,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Recorded Nomination"
+    },
+    "recorded_selection": {
+      "$ref": "#/$defs/DiscoverySelection"
+    },
+    "selection": {
+      "$ref": "#/$defs/DiscoverySelection"
+    },
+    "window": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/StrengthWindow"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "points": {
+      "items": {
+        "$ref": "#/$defs/TradeoffPoint"
+      },
+      "maxItems": 32,
+      "minItems": 1,
+      "title": "Points",
+      "type": "array"
+    },
+    "frontier_strengths": {
+      "items": {
+        "type": "number"
+      },
+      "maxItems": 32,
+      "minItems": 1,
+      "title": "Frontier Strengths",
+      "type": "array"
+    },
+    "scenarios": {
+      "items": {
+        "$ref": "#/$defs/SensitivityScenario"
+      },
+      "maxItems": 5,
+      "title": "Scenarios",
+      "type": "array"
+    }
+  },
+  "required": [
+    "dial_digest",
+    "cases",
+    "seeds",
+    "regression_cases",
+    "recorded_nomination",
+    "recorded_selection",
+    "selection",
+    "window",
+    "points",
+    "frontier_strengths",
+    "scenarios"
+  ],
+  "title": "DialExploration",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

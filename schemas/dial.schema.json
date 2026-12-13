@@ -1,0 +1,671 @@
+{
+  "$defs": {
+    "DiscoveryMetrics": {
+      "additionalProperties": false,
+      "description": "Seed effects and regression cases broken in at least one registered seed.",
+      "properties": {
+        "target_seed_effects": {
+          "items": {
+            "type": "number"
+          },
+          "maxItems": 32,
+          "minItems": 1,
+          "title": "Target Seed Effects",
+          "type": "array"
+        },
+        "regression_cases": {
+          "minimum": 1,
+          "title": "Regression Cases",
+          "type": "integer"
+        },
+        "newly_broken_cases": {
+          "minimum": 0,
+          "title": "Newly Broken Cases",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "target_seed_effects",
+        "regression_cases",
+        "newly_broken_cases"
+      ],
+      "title": "DiscoveryMetrics",
+      "type": "object"
+    },
+    "DiscoveryRule": {
+      "additionalProperties": false,
+      "description": "Observed development thresholds for choosing what to test next, not confidence.",
+      "properties": {
+        "schema_version": {
+          "const": "nrly-discovery/1",
+          "default": "nrly-discovery/1",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "minimum_target_gain": {
+          "default": 0.02,
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "title": "Minimum Target Gain",
+          "type": "number"
+        },
+        "maximum_new_failure_rate": {
+          "default": 0.02,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Maximum New Failure Rate",
+          "type": "number"
+        }
+      },
+      "title": "DiscoveryRule",
+      "type": "object"
+    },
+    "DiscoverySelection": {
+      "additionalProperties": false,
+      "description": "A reproducible development suggestion, kept even if an operator overrides it.",
+      "properties": {
+        "rule": {
+          "$ref": "#/$defs/DiscoveryRule"
+        },
+        "requested_strengths": {
+          "items": {
+            "type": "number"
+          },
+          "maxItems": 32,
+          "minItems": 1,
+          "title": "Requested Strengths",
+          "type": "array"
+        },
+        "suggested_strength": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Suggested Strength"
+        },
+        "eligible_strengths": {
+          "items": {
+            "type": "number"
+          },
+          "maxItems": 32,
+          "title": "Eligible Strengths",
+          "type": "array"
+        },
+        "reason": {
+          "maxLength": 1000,
+          "title": "Reason",
+          "type": "string"
+        },
+        "next_step": {
+          "enum": [
+            "plan_confirmation",
+            "test_neighboring_strengths",
+            "repeat_seeds",
+            "review_regressions",
+            "revise_direction"
+          ],
+          "title": "Next Step",
+          "type": "string"
+        },
+        "next_step_reason": {
+          "maxLength": 1000,
+          "title": "Next Step Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "rule",
+        "requested_strengths",
+        "suggested_strength",
+        "eligible_strengths",
+        "reason",
+        "next_step",
+        "next_step_reason"
+      ],
+      "title": "DiscoverySelection",
+      "type": "object"
+    },
+    "DosePoint": {
+      "additionalProperties": false,
+      "description": "One tested strength, compared with the unedited original on development cases.",
+      "properties": {
+        "strength": {
+          "maximum": 16,
+          "minimum": -16,
+          "title": "Strength",
+          "type": "number"
+        },
+        "operations_digest": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Operations Digest",
+          "type": "string"
+        },
+        "inference": {
+          "$ref": "#/$defs/PairedInference"
+        },
+        "target_rate": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Target Rate",
+          "type": "number"
+        },
+        "regression_rate": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Regression Rate",
+          "type": "number"
+        },
+        "finish_rate": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Finish Rate"
+        },
+        "accuracy_when_finished": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Accuracy When Finished"
+        },
+        "selectivity": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Selectivity"
+        },
+        "discovery": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DiscoveryMetrics"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "strength",
+        "operations_digest",
+        "inference",
+        "target_rate",
+        "regression_rate"
+      ],
+      "title": "DosePoint",
+      "type": "object"
+    },
+    "EffectEstimate": {
+      "additionalProperties": false,
+      "description": "Candidate minus reference on one role's cases; positive favours the candidate.",
+      "properties": {
+        "cases": {
+          "minimum": 1,
+          "title": "Cases",
+          "type": "integer"
+        },
+        "seeds": {
+          "minimum": 1,
+          "title": "Seeds",
+          "type": "integer"
+        },
+        "mean_difference": {
+          "maximum": 1,
+          "minimum": -1,
+          "title": "Mean Difference",
+          "type": "number"
+        },
+        "ci_low": {
+          "maximum": 1,
+          "minimum": -1,
+          "title": "Ci Low",
+          "type": "number"
+        },
+        "ci_high": {
+          "maximum": 1,
+          "minimum": -1,
+          "title": "Ci High",
+          "type": "number"
+        },
+        "confidence": {
+          "exclusiveMaximum": 1,
+          "exclusiveMinimum": 0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "improved_cases": {
+          "minimum": 0,
+          "title": "Improved Cases",
+          "type": "integer"
+        },
+        "regressed_cases": {
+          "minimum": 0,
+          "title": "Regressed Cases",
+          "type": "integer"
+        },
+        "tied_cases": {
+          "minimum": 0,
+          "title": "Tied Cases",
+          "type": "integer"
+        },
+        "sign_test_p": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Sign Test P",
+          "type": "number"
+        },
+        "method": {
+          "default": "case_percentile_bootstrap+exact_sign_test",
+          "enum": [
+            "case_percentile_bootstrap+exact_sign_test",
+            "case_empirical_bernstein/1"
+          ],
+          "title": "Method",
+          "type": "string"
+        },
+        "case_variance": {
+          "anyOf": [
+            {
+              "maximum": 2,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Case Variance"
+        }
+      },
+      "required": [
+        "cases",
+        "seeds",
+        "mean_difference",
+        "ci_low",
+        "ci_high",
+        "confidence",
+        "improved_cases",
+        "regressed_cases",
+        "tied_cases",
+        "sign_test_p"
+      ],
+      "title": "EffectEstimate",
+      "type": "object"
+    },
+    "GenerationSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "max_new_tokens": {
+          "default": 32,
+          "maximum": 32768,
+          "minimum": 1,
+          "title": "Max New Tokens",
+          "type": "integer"
+        },
+        "temperature": {
+          "default": 0.0,
+          "maximum": 2,
+          "minimum": 0,
+          "title": "Temperature",
+          "type": "number"
+        },
+        "seed": {
+          "default": 0,
+          "maximum": 4294967295,
+          "minimum": 0,
+          "title": "Seed",
+          "type": "integer"
+        },
+        "enable_thinking": {
+          "default": false,
+          "title": "Enable Thinking",
+          "type": "boolean"
+        },
+        "top_p": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "maximum": 1,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Top P"
+        },
+        "top_k": {
+          "anyOf": [
+            {
+              "maximum": 1000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Top K"
+        },
+        "min_new_tokens": {
+          "anyOf": [
+            {
+              "maximum": 32768,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Min New Tokens"
+        },
+        "repetition_penalty": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "maximum": 10,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Repetition Penalty"
+        }
+      },
+      "title": "GenerationSpec",
+      "type": "object"
+    },
+    "InferenceRule": {
+      "additionalProperties": false,
+      "description": "Registered inference over independent cases; seed repeats remain nested.\n\nVersion 2 uses finite-sample empirical Bernstein bounds with simultaneous coverage\nacross registered reference/role pairs. Version 1 preserves historical bootstrap\nsemantics for replay. Resamples and bootstrap_seed apply only to version 1.\nNeither version verifies the sampling assumption or permits optional stopping.",
+      "properties": {
+        "schema_version": {
+          "default": "nrly-inference/2",
+          "enum": [
+            "nrly-inference/1",
+            "nrly-inference/2"
+          ],
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "alpha": {
+          "default": 0.05,
+          "exclusiveMinimum": 0,
+          "maximum": 0.2,
+          "title": "Alpha",
+          "type": "number"
+        },
+        "regression_margin": {
+          "default": 0.02,
+          "maximum": 0.5,
+          "minimum": 0,
+          "title": "Regression Margin",
+          "type": "number"
+        },
+        "resamples": {
+          "default": 10000,
+          "maximum": 100000,
+          "minimum": 1000,
+          "title": "Resamples",
+          "type": "integer"
+        },
+        "bootstrap_seed": {
+          "default": 0,
+          "maximum": 4294967295,
+          "minimum": 0,
+          "title": "Bootstrap Seed",
+          "type": "integer"
+        }
+      },
+      "title": "InferenceRule",
+      "type": "object"
+    },
+    "PairedInference": {
+      "additionalProperties": false,
+      "description": "One registered reference arm against the candidate under an InferenceRule.",
+      "properties": {
+        "reference": {
+          "title": "Reference",
+          "type": "string"
+        },
+        "target": {
+          "$ref": "#/$defs/EffectEstimate"
+        },
+        "regression": {
+          "$ref": "#/$defs/EffectEstimate"
+        },
+        "target_superior": {
+          "title": "Target Superior",
+          "type": "boolean"
+        },
+        "target_harmed": {
+          "title": "Target Harmed",
+          "type": "boolean"
+        },
+        "regression_non_inferior": {
+          "title": "Regression Non Inferior",
+          "type": "boolean"
+        },
+        "regression_inferior": {
+          "title": "Regression Inferior",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "reference",
+        "target",
+        "regression",
+        "target_superior",
+        "target_harmed",
+        "regression_non_inferior",
+        "regression_inferior"
+      ],
+      "title": "PairedInference",
+      "type": "object"
+    },
+    "StrengthWindow": {
+      "additionalProperties": false,
+      "description": "Longest run of adjacent tested strengths that help targets and spare regressions.",
+      "properties": {
+        "low": {
+          "title": "Low",
+          "type": "number"
+        },
+        "high": {
+          "title": "High",
+          "type": "number"
+        },
+        "points": {
+          "minimum": 1,
+          "title": "Points",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "low",
+        "high",
+        "points"
+      ],
+      "title": "StrengthWindow",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Dose-response on development cases. Exploratory: it selects, it never proves.",
+  "properties": {
+    "schema_version": {
+      "const": "nrly-dial/1",
+      "default": "nrly-dial/1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "evidence": {
+      "const": "exploratory_development",
+      "default": "exploratory_development",
+      "title": "Evidence",
+      "type": "string"
+    },
+    "rule": {
+      "$ref": "#/$defs/InferenceRule"
+    },
+    "truncation": {
+      "default": "unscored",
+      "enum": [
+        "unscored",
+        "fail"
+      ],
+      "title": "Truncation",
+      "type": "string"
+    },
+    "generation": {
+      "$ref": "#/$defs/GenerationSpec"
+    },
+    "seeds": {
+      "items": {
+        "type": "integer"
+      },
+      "maxItems": 32,
+      "minItems": 1,
+      "title": "Seeds",
+      "type": "array"
+    },
+    "cases": {
+      "minimum": 1,
+      "title": "Cases",
+      "type": "integer"
+    },
+    "runtime_fingerprint": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Runtime Fingerprint",
+      "type": "string"
+    },
+    "baseline_target_rate": {
+      "maximum": 1,
+      "minimum": 0,
+      "title": "Baseline Target Rate",
+      "type": "number"
+    },
+    "baseline_regression_rate": {
+      "maximum": 1,
+      "minimum": 0,
+      "title": "Baseline Regression Rate",
+      "type": "number"
+    },
+    "baseline_finish_rate": {
+      "anyOf": [
+        {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Baseline Finish Rate"
+    },
+    "points": {
+      "items": {
+        "$ref": "#/$defs/DosePoint"
+      },
+      "maxItems": 32,
+      "minItems": 1,
+      "title": "Points",
+      "type": "array"
+    },
+    "window": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/StrengthWindow"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "nominated": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Nominated"
+    },
+    "discovery": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/DiscoverySelection"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "receipt_digest": {
+      "anyOf": [
+        {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Receipt Digest"
+    }
+  },
+  "required": [
+    "rule",
+    "generation",
+    "seeds",
+    "cases",
+    "runtime_fingerprint",
+    "baseline_target_rate",
+    "baseline_regression_rate",
+    "points"
+  ],
+  "title": "Dial",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}
