@@ -35,12 +35,20 @@ The ambition is a shared experimental language for weight-space programming. Tod
 | :--- | :--- |
 | **What is actually in this tensor?** | Coordinate and slice reads, statistics, shapes, and hashes. |
 | **What did my edit change?** | Recorded parameter deltas, selected activation captures, and continuation token probabilities. |
+| **Did the model choose a different answer or just stop sooner?** | Paired output inspection, formatting checks and controlled answer and stop probabilities. |
 | **Does it beat a simpler intervention?** | Registered prompt or checkpoint comparators, paired seeds, and target/regression summaries. |
 | **Did the next repair undo the first?** | Immutable edit ancestry and original → A → A+B comparisons. |
 | **Which sites in this checkpoint have been tested?** | A local lever map with immutable records and versioned assessments of all evidence. |
 | **Can someone reproduce this?** | Exact model/runtime fingerprints, checksummed bundles, fresh execution, and portable patch programs. |
 
 ## First contact
+
+**Debug an edit that looks like a win.** Run `nrly investigate --example --page findings.html`
+after installing nrly, then open the file locally. On five newly passing Qwen questions,
+the correct letter already ranked first. The mean probability of stopping after that
+letter rose from **7% to 70%**. Open case 4 for the controls, then case 30 for a change
+the score missed. The [investigation guide](docs/investigation.md) covers the evidence
+and its limits. No model download or GPU is needed for the recorded example.
 
 **Explore a recorded Qwen weight edit.** With nrly installed, run
 `nrly lever explore --example --page explorer.html` and open the file. Switch from
@@ -57,6 +65,7 @@ git clone https://github.com/JMoak/nrly.git
 cd nrly
 uv sync --python 3.13 --extra torch
 uv run --no-sync nrly doctor
+uv run --no-sync nrly investigate --example --page findings.html
 uv run --no-sync nrly lever explore --example --page explorer.html
 uv run --no-sync nrly demo --export .nrly/first-contact
 uv run --no-sync nrly replay .nrly/first-contact
@@ -144,11 +153,14 @@ After a dial, use its returned `entry_id` to investigate a promising result.
 ```sh
 nrly lever explore ENTRY --min-gain-pp 5 --page review.html
 nrly lever influence ENTRY --min-gain-pp 5
+nrly investigate ENTRY --page behavior.html
 nrly lever refine ENTRY --neighbors --dry-run
 ```
 
-The first two commands use saved measurements. They show which edits qualify and
-whether leaving out a single development case changes the suggestion. Remove
+The first three commands use saved measurements. They show which edits qualify,
+whether a single development case changes the suggestion, and what changed in the
+answers. Use `nrly investigate ENTRY --baselines --trace --dry-run` to preview the cost
+of prompt, decoding and controlled probability comparisons. Remove
 `--dry-run` from the last command to measure neighboring strengths around the
 recorded nomination. Nrly verifies earlier runs and executes only the missing work.
 See the [walkthrough and local data requirements](docs/levers.md#explore-a-saved-dial).

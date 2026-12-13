@@ -128,6 +128,7 @@ export type ConflictFootprint = {
 };
 
 export type ContinuationScore = {
+  "eos_probability"?: number | null;
   "mode"?: "teacher_forced";
   "tokenization"?: "separate_prompt_and_continuation";
   "prompt_tokens": number;
@@ -138,6 +139,7 @@ export type ContinuationScore = {
 };
 
 export type DiagnosticSpec = {
+  "measure_eos"?: boolean;
   "top_k"?: number;
   "max_tokens"?: number;
   "max_logits_elements"?: number;

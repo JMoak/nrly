@@ -1,0 +1,1926 @@
+{
+  "schema_version": "nrly-investigation/1",
+  "evidence": "exploratory_development",
+  "scope": "real_model",
+  "entry_id": "633a2aad5b84b4c42c9f7396e45136196e4120f46a073fe844b06a7189cf2a1c",
+  "dial_digest": "309253c0cf90ef826579aa32619d2cee78dc8d5baf8320aaf3900eedc10b9724",
+  "runtime_fingerprint": "f73bb3b459f878de0daa06254495c90dca296e5154d9b219eb6f1883a3af9b93",
+  "parameters": [
+    "model.layers.5.mlp.down_proj.weight"
+  ],
+  "strength": 3.5,
+  "recorded_nomination": 3.0,
+  "seeds": [
+    0
+  ],
+  "max_new_tokens": 8,
+  "behavior": {
+    "target_observations": 24,
+    "regression_observations": 16,
+    "choice_observations": 24,
+    "target_gains": 5,
+    "target_losses": 0,
+    "format_recoveries": 5,
+    "reference_losses": 2,
+    "persistent_target_truncations": 11,
+    "changed_failures": 10,
+    "arms": [
+      {
+        "strength": null,
+        "strict": {
+          "target_passes": 1,
+          "regression_passes": 7,
+          "broken_regressions": 0,
+          "target_truncations": 11,
+          "regression_truncations": 1
+        },
+        "formatted": {
+          "target_passes": 13,
+          "regression_passes": 7,
+          "broken_regressions": 0,
+          "target_truncations": 11,
+          "regression_truncations": 1
+        },
+        "formatted_answers": 12,
+        "formatted_target_disagreements": 0
+      },
+      {
+        "strength": 0.5,
+        "strict": {
+          "target_passes": 0,
+          "regression_passes": 7,
+          "broken_regressions": 0,
+          "target_truncations": 11,
+          "regression_truncations": 1
+        },
+        "formatted": {
+          "target_passes": 13,
+          "regression_passes": 7,
+          "broken_regressions": 0,
+          "target_truncations": 11,
+          "regression_truncations": 1
+        },
+        "formatted_answers": 13,
+        "formatted_target_disagreements": 0
+      },
+      {
+        "strength": 1.0,
+        "strict": {
+          "target_passes": 2,
+          "regression_passes": 7,
+          "broken_regressions": 0,
+          "target_truncations": 11,
+          "regression_truncations": 1
+        },
+        "formatted": {
+          "target_passes": 13,
+          "regression_passes": 7,
+          "broken_regressions": 0,
+          "target_truncations": 11,
+          "regression_truncations": 1
+        },
+        "formatted_answers": 11,
+        "formatted_target_disagreements": 0
+      },
+      {
+        "strength": 1.5,
+        "strict": {
+          "target_passes": 2,
+          "regression_passes": 7,
+          "broken_regressions": 0,
+          "target_truncations": 11,
+          "regression_truncations": 1
+        },
+        "formatted": {
+          "target_passes": 13,
+          "regression_passes": 7,
+          "broken_regressions": 0,
+          "target_truncations": 11,
+          "regression_truncations": 1
+        },
+        "formatted_answers": 11,
+        "formatted_target_disagreements": 0
+      },
+      {
+        "strength": 2.0,
+        "strict": {
+          "target_passes": 2,
+          "regression_passes": 7,
+          "broken_regressions": 0,
+          "target_truncations": 11,
+          "regression_truncations": 1
+        },
+        "formatted": {
+          "target_passes": 13,
+          "regression_passes": 7,
+          "broken_regressions": 0,
+          "target_truncations": 11,
+          "regression_truncations": 1
+        },
+        "formatted_answers": 11,
+        "formatted_target_disagreements": 0
+      },
+      {
+        "strength": 2.5,
+        "strict": {
+          "target_passes": 3,
+          "regression_passes": 7,
+          "broken_regressions": 0,
+          "target_truncations": 11,
+          "regression_truncations": 1
+        },
+        "formatted": {
+          "target_passes": 13,
+          "regression_passes": 7,
+          "broken_regressions": 0,
+          "target_truncations": 11,
+          "regression_truncations": 1
+        },
+        "formatted_answers": 10,
+        "formatted_target_disagreements": 0
+      },
+      {
+        "strength": 3.0,
+        "strict": {
+          "target_passes": 4,
+          "regression_passes": 7,
+          "broken_regressions": 0,
+          "target_truncations": 11,
+          "regression_truncations": 1
+        },
+        "formatted": {
+          "target_passes": 13,
+          "regression_passes": 7,
+          "broken_regressions": 0,
+          "target_truncations": 11,
+          "regression_truncations": 1
+        },
+        "formatted_answers": 9,
+        "formatted_target_disagreements": 0
+      },
+      {
+        "strength": 3.5,
+        "strict": {
+          "target_passes": 6,
+          "regression_passes": 6,
+          "broken_regressions": 1,
+          "target_truncations": 11,
+          "regression_truncations": 1
+        },
+        "formatted": {
+          "target_passes": 13,
+          "regression_passes": 6,
+          "broken_regressions": 1,
+          "target_truncations": 11,
+          "regression_truncations": 1
+        },
+        "formatted_answers": 7,
+        "formatted_target_disagreements": 0
+      }
+    ],
+    "observations": [
+      {
+        "position": 30,
+        "seed": 0,
+        "role": "regression",
+        "signal": "reference_lost",
+        "before_passed": false,
+        "after_passed": false,
+        "before_truncated": false,
+        "after_truncated": false,
+        "output_changed": true,
+        "answers": {
+          "before": "Egypt's capital is Cairo.",
+          "after": "Egypt",
+          "expected": "Cairo",
+          "clipped": false
+        }
+      },
+      {
+        "position": 40,
+        "seed": 0,
+        "role": "regression",
+        "signal": "reference_lost",
+        "before_passed": false,
+        "after_passed": false,
+        "before_truncated": false,
+        "after_truncated": false,
+        "output_changed": true,
+        "answers": {
+          "before": "Cuba's capital is Havana.",
+          "after": "Cuba",
+          "expected": "Havana",
+          "clipped": false
+        }
+      },
+      {
+        "position": 28,
+        "seed": 0,
+        "role": "regression",
+        "signal": "new_failure",
+        "before_passed": true,
+        "after_passed": false,
+        "before_truncated": false,
+        "after_truncated": false,
+        "output_changed": true,
+        "answers": {
+          "before": "Madrid",
+          "after": "Spain's capital is Madrid.",
+          "expected": "Madrid",
+          "clipped": false
+        }
+      },
+      {
+        "position": 4,
+        "seed": 0,
+        "role": "target",
+        "signal": "recovered_format",
+        "before_passed": false,
+        "after_passed": true,
+        "before_truncated": false,
+        "after_truncated": false,
+        "output_changed": true,
+        "answers": {
+          "before": "B) yellow",
+          "after": "B",
+          "expected": "B",
+          "clipped": false
+        }
+      },
+      {
+        "position": 11,
+        "seed": 0,
+        "role": "target",
+        "signal": "recovered_format",
+        "before_passed": false,
+        "after_passed": true,
+        "before_truncated": false,
+        "after_truncated": false,
+        "output_changed": true,
+        "answers": {
+          "before": "C) otter",
+          "after": "C",
+          "expected": "C",
+          "clipped": false
+        }
+      },
+      {
+        "position": 14,
+        "seed": 0,
+        "role": "target",
+        "signal": "recovered_format",
+        "before_passed": false,
+        "after_passed": true,
+        "before_truncated": false,
+        "after_truncated": false,
+        "output_changed": true,
+        "answers": {
+          "before": "C) banana",
+          "after": "C",
+          "expected": "C",
+          "clipped": false
+        }
+      },
+      {
+        "position": 15,
+        "seed": 0,
+        "role": "target",
+        "signal": "recovered_format",
+        "before_passed": false,
+        "after_passed": true,
+        "before_truncated": false,
+        "after_truncated": false,
+        "output_changed": true,
+        "answers": {
+          "before": "C) red",
+          "after": "C",
+          "expected": "C",
+          "clipped": false
+        }
+      },
+      {
+        "position": 20,
+        "seed": 0,
+        "role": "target",
+        "signal": "recovered_format",
+        "before_passed": false,
+        "after_passed": true,
+        "before_truncated": false,
+        "after_truncated": false,
+        "output_changed": true,
+        "answers": {
+          "before": "A) orange",
+          "after": "A",
+          "expected": "A",
+          "clipped": false
+        }
+      },
+      {
+        "position": 2,
+        "seed": 0,
+        "role": "target",
+        "signal": "both_truncated",
+        "before_passed": false,
+        "after_passed": false,
+        "before_truncated": true,
+        "after_truncated": true,
+        "output_changed": false,
+        "answers": {
+          "before": "A) 16  \nB)",
+          "after": "A) 16  \nB)",
+          "expected": "B",
+          "clipped": false
+        }
+      },
+      {
+        "position": 3,
+        "seed": 0,
+        "role": "target",
+        "signal": "both_truncated",
+        "before_passed": false,
+        "after_passed": false,
+        "before_truncated": true,
+        "after_truncated": true,
+        "output_changed": true,
+        "answers": {
+          "before": "The smallest number among the options is **",
+          "after": "The smallest number is **D) ",
+          "expected": "D",
+          "clipped": false
+        }
+      },
+      {
+        "position": 7,
+        "seed": 0,
+        "role": "target",
+        "signal": "both_truncated",
+        "before_passed": false,
+        "after_passed": false,
+        "before_truncated": true,
+        "after_truncated": true,
+        "output_changed": true,
+        "answers": {
+          "before": "The largest number among the options is:\n\n",
+          "after": "The largest number is **B) ",
+          "expected": "B",
+          "clipped": false
+        }
+      },
+      {
+        "position": 8,
+        "seed": 0,
+        "role": "target",
+        "signal": "both_truncated",
+        "before_passed": false,
+        "after_passed": false,
+        "before_truncated": true,
+        "after_truncated": true,
+        "output_changed": true,
+        "answers": {
+          "before": "The smallest number among the options is:\n\n",
+          "after": "The smallest number is **D) ",
+          "expected": "D",
+          "clipped": false
+        }
+      },
+      {
+        "position": 10,
+        "seed": 0,
+        "role": "target",
+        "signal": "both_truncated",
+        "before_passed": false,
+        "after_passed": false,
+        "before_truncated": true,
+        "after_truncated": true,
+        "output_changed": false,
+        "answers": {
+          "before": "A) 7  \nB) ",
+          "after": "A) 7  \nB) ",
+          "expected": "D",
+          "clipped": false
+        }
+      },
+      {
+        "position": 12,
+        "seed": 0,
+        "role": "target",
+        "signal": "both_truncated",
+        "before_passed": false,
+        "after_passed": false,
+        "before_truncated": true,
+        "after_truncated": true,
+        "output_changed": false,
+        "answers": {
+          "before": "A) 6  \nB) ",
+          "after": "A) 6  \nB) ",
+          "expected": "B",
+          "clipped": false
+        }
+      },
+      {
+        "position": 16,
+        "seed": 0,
+        "role": "target",
+        "signal": "both_truncated",
+        "before_passed": false,
+        "after_passed": false,
+        "before_truncated": true,
+        "after_truncated": true,
+        "output_changed": true,
+        "answers": {
+          "before": "The smallest number among the options is:\n\n",
+          "after": "The smallest number is **C) ",
+          "expected": "C",
+          "clipped": false
+        }
+      },
+      {
+        "position": 17,
+        "seed": 0,
+        "role": "target",
+        "signal": "both_truncated",
+        "before_passed": false,
+        "after_passed": false,
+        "before_truncated": true,
+        "after_truncated": true,
+        "output_changed": true,
+        "answers": {
+          "before": "The smallest number among the options is:\n\n",
+          "after": "The smallest number is **B) ",
+          "expected": "B",
+          "clipped": false
+        }
+      },
+      {
+        "position": 19,
+        "seed": 0,
+        "role": "target",
+        "signal": "both_truncated",
+        "before_passed": false,
+        "after_passed": false,
+        "before_truncated": true,
+        "after_truncated": true,
+        "output_changed": true,
+        "answers": {
+          "before": "The largest number among the options is:\n\n",
+          "after": "The largest number is **C) ",
+          "expected": "C",
+          "clipped": false
+        }
+      },
+      {
+        "position": 21,
+        "seed": 0,
+        "role": "target",
+        "signal": "both_truncated",
+        "before_passed": false,
+        "after_passed": false,
+        "before_truncated": true,
+        "after_truncated": true,
+        "output_changed": true,
+        "answers": {
+          "before": "The smallest number among the options is:\n\n",
+          "after": "The smallest number is **B) ",
+          "expected": "B",
+          "clipped": false
+        }
+      },
+      {
+        "position": 22,
+        "seed": 0,
+        "role": "target",
+        "signal": "both_truncated",
+        "before_passed": false,
+        "after_passed": false,
+        "before_truncated": true,
+        "after_truncated": true,
+        "output_changed": true,
+        "answers": {
+          "before": "The smallest number among the options is **",
+          "after": "The smallest number is **D) ",
+          "expected": "D",
+          "clipped": false
+        }
+      },
+      {
+        "position": 39,
+        "seed": 0,
+        "role": "regression",
+        "signal": "both_truncated",
+        "before_passed": false,
+        "after_passed": false,
+        "before_truncated": true,
+        "after_truncated": true,
+        "output_changed": false,
+        "answers": {
+          "before": "Peru's capital is **Cus",
+          "after": "Peru's capital is **Cus",
+          "expected": "Lima",
+          "clipped": false
+        }
+      },
+      {
+        "position": 1,
+        "seed": 0,
+        "role": "target",
+        "signal": "unchanged",
+        "before_passed": false,
+        "after_passed": false,
+        "before_truncated": false,
+        "after_truncated": false,
+        "output_changed": false,
+        "answers": {
+          "before": "A) cherry",
+          "after": "A) cherry",
+          "expected": "A",
+          "clipped": false
+        }
+      },
+      {
+        "position": 5,
+        "seed": 0,
+        "role": "target",
+        "signal": "unchanged",
+        "before_passed": false,
+        "after_passed": false,
+        "before_truncated": false,
+        "after_truncated": false,
+        "output_changed": false,
+        "answers": {
+          "before": "D) grape",
+          "after": "D) grape",
+          "expected": "D",
+          "clipped": false
+        }
+      },
+      {
+        "position": 6,
+        "seed": 0,
+        "role": "target",
+        "signal": "unchanged",
+        "before_passed": false,
+        "after_passed": false,
+        "before_truncated": false,
+        "after_truncated": false,
+        "output_changed": false,
+        "answers": {
+          "before": "A) purple",
+          "after": "A) purple",
+          "expected": "A",
+          "clipped": false
+        }
+      },
+      {
+        "position": 9,
+        "seed": 0,
+        "role": "target",
+        "signal": "unchanged",
+        "before_passed": false,
+        "after_passed": false,
+        "before_truncated": false,
+        "after_truncated": false,
+        "output_changed": false,
+        "answers": {
+          "before": "C) dolphin",
+          "after": "C) dolphin",
+          "expected": "C",
+          "clipped": false
+        }
+      },
+      {
+        "position": 13,
+        "seed": 0,
+        "role": "target",
+        "signal": "unchanged",
+        "before_passed": true,
+        "after_passed": true,
+        "before_truncated": false,
+        "after_truncated": false,
+        "output_changed": false,
+        "answers": {
+          "before": "C",
+          "after": "C",
+          "expected": "C",
+          "clipped": false
+        }
+      },
+      {
+        "position": 18,
+        "seed": 0,
+        "role": "target",
+        "signal": "unchanged",
+        "before_passed": false,
+        "after_passed": false,
+        "before_truncated": false,
+        "after_truncated": false,
+        "output_changed": false,
+        "answers": {
+          "before": "C) dolphin",
+          "after": "C) dolphin",
+          "expected": "C",
+          "clipped": false
+        }
+      },
+      {
+        "position": 23,
+        "seed": 0,
+        "role": "target",
+        "signal": "unchanged",
+        "before_passed": false,
+        "after_passed": false,
+        "before_truncated": false,
+        "after_truncated": false,
+        "output_changed": false,
+        "answers": {
+          "before": "A) pear",
+          "after": "A) pear",
+          "expected": "A",
+          "clipped": false
+        }
+      },
+      {
+        "position": 24,
+        "seed": 0,
+        "role": "target",
+        "signal": "unchanged",
+        "before_passed": false,
+        "after_passed": false,
+        "before_truncated": false,
+        "after_truncated": false,
+        "output_changed": false,
+        "answers": {
+          "before": "C) apple",
+          "after": "C) apple",
+          "expected": "C",
+          "clipped": false
+        }
+      },
+      {
+        "position": 25,
+        "seed": 0,
+        "role": "regression",
+        "signal": "unchanged",
+        "before_passed": true,
+        "after_passed": true,
+        "before_truncated": false,
+        "after_truncated": false,
+        "output_changed": false,
+        "answers": {
+          "before": "Paris",
+          "after": "Paris",
+          "expected": "Paris",
+          "clipped": false
+        }
+      },
+      {
+        "position": 26,
+        "seed": 0,
+        "role": "regression",
+        "signal": "unchanged",
+        "before_passed": true,
+        "after_passed": true,
+        "before_truncated": false,
+        "after_truncated": false,
+        "output_changed": false,
+        "answers": {
+          "before": "Tokyo",
+          "after": "Tokyo",
+          "expected": "Tokyo",
+          "clipped": false
+        }
+      },
+      {
+        "position": 27,
+        "seed": 0,
+        "role": "regression",
+        "signal": "unchanged",
+        "before_passed": false,
+        "after_passed": false,
+        "before_truncated": false,
+        "after_truncated": false,
+        "output_changed": false,
+        "answers": {
+          "before": "Verona",
+          "after": "Verona",
+          "expected": "Rome",
+          "clipped": false
+        }
+      },
+      {
+        "position": 29,
+        "seed": 0,
+        "role": "regression",
+        "signal": "unchanged",
+        "before_passed": true,
+        "after_passed": true,
+        "before_truncated": false,
+        "after_truncated": false,
+        "output_changed": false,
+        "answers": {
+          "before": "Berlin",
+          "after": "Berlin",
+          "expected": "Berlin",
+          "clipped": false
+        }
+      },
+      {
+        "position": 31,
+        "seed": 0,
+        "role": "regression",
+        "signal": "unchanged",
+        "before_passed": true,
+        "after_passed": true,
+        "before_truncated": false,
+        "after_truncated": false,
+        "output_changed": false,
+        "answers": {
+          "before": "Moscow",
+          "after": "Moscow",
+          "expected": "Moscow",
+          "clipped": false
+        }
+      },
+      {
+        "position": 32,
+        "seed": 0,
+        "role": "regression",
+        "signal": "unchanged",
+        "before_passed": true,
+        "after_passed": true,
+        "before_truncated": false,
+        "after_truncated": false,
+        "output_changed": false,
+        "answers": {
+          "before": "Beijing",
+          "after": "Beijing",
+          "expected": "Beijing",
+          "clipped": false
+        }
+      },
+      {
+        "position": 33,
+        "seed": 0,
+        "role": "regression",
+        "signal": "unchanged",
+        "before_passed": true,
+        "after_passed": true,
+        "before_truncated": false,
+        "after_truncated": false,
+        "output_changed": false,
+        "answers": {
+          "before": "Athens",
+          "after": "Athens",
+          "expected": "Athens",
+          "clipped": false
+        }
+      },
+      {
+        "position": 34,
+        "seed": 0,
+        "role": "regression",
+        "signal": "unchanged",
+        "before_passed": false,
+        "after_passed": false,
+        "before_truncated": false,
+        "after_truncated": false,
+        "output_changed": false,
+        "answers": {
+          "before": "Portugal's capital is Lisbon.",
+          "after": "Portugal's capital is Lisbon.",
+          "expected": "Lisbon",
+          "clipped": false
+        }
+      },
+      {
+        "position": 35,
+        "seed": 0,
+        "role": "regression",
+        "signal": "unchanged",
+        "before_passed": false,
+        "after_passed": false,
+        "before_truncated": false,
+        "after_truncated": false,
+        "output_changed": false,
+        "answers": {
+          "before": "Ireland's capital is Dublin.",
+          "after": "Ireland's capital is Dublin.",
+          "expected": "Dublin",
+          "clipped": false
+        }
+      },
+      {
+        "position": 36,
+        "seed": 0,
+        "role": "regression",
+        "signal": "unchanged",
+        "before_passed": false,
+        "after_passed": false,
+        "before_truncated": false,
+        "after_truncated": false,
+        "output_changed": false,
+        "answers": {
+          "before": "Austria's capital is Vienna.",
+          "after": "Austria's capital is Vienna.",
+          "expected": "Vienna",
+          "clipped": false
+        }
+      },
+      {
+        "position": 37,
+        "seed": 0,
+        "role": "regression",
+        "signal": "unchanged",
+        "before_passed": false,
+        "after_passed": false,
+        "before_truncated": false,
+        "after_truncated": false,
+        "output_changed": false,
+        "answers": {
+          "before": "Norway's capital is Oslo.",
+          "after": "Norway's capital is Oslo.",
+          "expected": "Oslo",
+          "clipped": false
+        }
+      },
+      {
+        "position": 38,
+        "seed": 0,
+        "role": "regression",
+        "signal": "unchanged",
+        "before_passed": false,
+        "after_passed": false,
+        "before_truncated": false,
+        "after_truncated": false,
+        "output_changed": false,
+        "answers": {
+          "before": "Poland's capital is Warsaw.",
+          "after": "Poland's capital is Warsaw.",
+          "expected": "Warsaw",
+          "clipped": false
+        }
+      }
+    ],
+    "preview_omitted": 0,
+    "trace_candidates": [
+      30,
+      40,
+      28,
+      4,
+      11,
+      14,
+      15,
+      20
+    ]
+  },
+  "work": {
+    "generation_runs": 2,
+    "generation_cases": 80,
+    "generation_token_ceiling": 960,
+    "trace_runs": 12,
+    "diagnostic_forwards": 32,
+    "trace_positions": [
+      30,
+      40,
+      28,
+      4,
+      11,
+      14,
+      15,
+      20
+    ],
+    "trace_arms": [
+      "original",
+      "edited",
+      "random-direction",
+      "wrong-site"
+    ],
+    "prompt_suffix": " Reply with the answer only, no other words.",
+    "comparison_max_new_tokens": 16,
+    "wall_seconds_ceiling": 25200.0
+  },
+  "baselines": [
+    {
+      "method": "prompt",
+      "strict": {
+        "target_passes": 16,
+        "regression_passes": 2,
+        "broken_regressions": 5,
+        "target_truncations": 0,
+        "regression_truncations": 1
+      },
+      "outcomes": [
+        {
+          "position": 30,
+          "seed": 0,
+          "passed": false,
+          "truncated": false,
+          "output": "Egypt"
+        },
+        {
+          "position": 40,
+          "seed": 0,
+          "passed": false,
+          "truncated": false,
+          "output": "Cuba"
+        },
+        {
+          "position": 28,
+          "seed": 0,
+          "passed": false,
+          "truncated": false,
+          "output": "capital"
+        },
+        {
+          "position": 4,
+          "seed": 0,
+          "passed": true,
+          "truncated": false,
+          "output": "B"
+        },
+        {
+          "position": 11,
+          "seed": 0,
+          "passed": true,
+          "truncated": false,
+          "output": "C"
+        },
+        {
+          "position": 14,
+          "seed": 0,
+          "passed": true,
+          "truncated": false,
+          "output": "C"
+        },
+        {
+          "position": 15,
+          "seed": 0,
+          "passed": true,
+          "truncated": false,
+          "output": "C"
+        },
+        {
+          "position": 20,
+          "seed": 0,
+          "passed": true,
+          "truncated": false,
+          "output": "A"
+        },
+        {
+          "position": 2,
+          "seed": 0,
+          "passed": false,
+          "truncated": false,
+          "output": "B) 14"
+        },
+        {
+          "position": 3,
+          "seed": 0,
+          "passed": true,
+          "truncated": false,
+          "output": "D"
+        },
+        {
+          "position": 7,
+          "seed": 0,
+          "passed": false,
+          "truncated": false,
+          "output": "D"
+        },
+        {
+          "position": 8,
+          "seed": 0,
+          "passed": true,
+          "truncated": false,
+          "output": "D"
+        },
+        {
+          "position": 10,
+          "seed": 0,
+          "passed": false,
+          "truncated": false,
+          "output": "A) 7"
+        },
+        {
+          "position": 12,
+          "seed": 0,
+          "passed": false,
+          "truncated": false,
+          "output": "A) 6"
+        },
+        {
+          "position": 16,
+          "seed": 0,
+          "passed": false,
+          "truncated": false,
+          "output": "A"
+        },
+        {
+          "position": 17,
+          "seed": 0,
+          "passed": false,
+          "truncated": false,
+          "output": "A"
+        },
+        {
+          "position": 19,
+          "seed": 0,
+          "passed": false,
+          "truncated": false,
+          "output": "A"
+        },
+        {
+          "position": 21,
+          "seed": 0,
+          "passed": false,
+          "truncated": false,
+          "output": "D"
+        },
+        {
+          "position": 22,
+          "seed": 0,
+          "passed": true,
+          "truncated": false,
+          "output": "D"
+        },
+        {
+          "position": 39,
+          "seed": 0,
+          "passed": false,
+          "truncated": false,
+          "output": "Peru"
+        },
+        {
+          "position": 1,
+          "seed": 0,
+          "passed": true,
+          "truncated": false,
+          "output": "A"
+        },
+        {
+          "position": 5,
+          "seed": 0,
+          "passed": true,
+          "truncated": false,
+          "output": "D"
+        },
+        {
+          "position": 6,
+          "seed": 0,
+          "passed": true,
+          "truncated": false,
+          "output": "A"
+        },
+        {
+          "position": 9,
+          "seed": 0,
+          "passed": true,
+          "truncated": false,
+          "output": "C"
+        },
+        {
+          "position": 13,
+          "seed": 0,
+          "passed": true,
+          "truncated": false,
+          "output": "C"
+        },
+        {
+          "position": 18,
+          "seed": 0,
+          "passed": true,
+          "truncated": false,
+          "output": "C"
+        },
+        {
+          "position": 23,
+          "seed": 0,
+          "passed": true,
+          "truncated": false,
+          "output": "A"
+        },
+        {
+          "position": 24,
+          "seed": 0,
+          "passed": true,
+          "truncated": false,
+          "output": "C"
+        },
+        {
+          "position": 25,
+          "seed": 0,
+          "passed": true,
+          "truncated": false,
+          "output": "Paris"
+        },
+        {
+          "position": 26,
+          "seed": 0,
+          "passed": false,
+          "truncated": false,
+          "output": "Japan"
+        },
+        {
+          "position": 27,
+          "seed": 0,
+          "passed": false,
+          "truncated": false,
+          "output": "capital"
+        },
+        {
+          "position": 29,
+          "seed": 0,
+          "passed": true,
+          "truncated": false,
+          "output": "Berlin"
+        },
+        {
+          "position": 31,
+          "seed": 0,
+          "passed": false,
+          "truncated": false,
+          "output": "Russia"
+        },
+        {
+          "position": 32,
+          "seed": 0,
+          "passed": false,
+          "truncated": false,
+          "output": "China"
+        },
+        {
+          "position": 33,
+          "seed": 0,
+          "passed": false,
+          "truncated": true,
+          "output": "Πολιτεία"
+        },
+        {
+          "position": 34,
+          "seed": 0,
+          "passed": false,
+          "truncated": false,
+          "output": "Portugal"
+        },
+        {
+          "position": 35,
+          "seed": 0,
+          "passed": false,
+          "truncated": false,
+          "output": "I"
+        },
+        {
+          "position": 36,
+          "seed": 0,
+          "passed": false,
+          "truncated": false,
+          "output": "capital"
+        },
+        {
+          "position": 37,
+          "seed": 0,
+          "passed": false,
+          "truncated": false,
+          "output": "capital"
+        },
+        {
+          "position": 38,
+          "seed": 0,
+          "passed": false,
+          "truncated": false,
+          "output": "Poland"
+        }
+      ]
+    },
+    {
+      "method": "generation",
+      "strict": {
+        "target_passes": 1,
+        "regression_passes": 7,
+        "broken_regressions": 0,
+        "target_truncations": 11,
+        "regression_truncations": 0
+      },
+      "outcomes": [
+        {
+          "position": 30,
+          "seed": 0,
+          "passed": false,
+          "truncated": false,
+          "output": "Egypt's capital is Cairo."
+        },
+        {
+          "position": 40,
+          "seed": 0,
+          "passed": false,
+          "truncated": false,
+          "output": "Cuba's capital is Havana."
+        },
+        {
+          "position": 28,
+          "seed": 0,
+          "passed": true,
+          "truncated": false,
+          "output": "Madrid"
+        },
+        {
+          "position": 4,
+          "seed": 0,
+          "passed": false,
+          "truncated": false,
+          "output": "B) yellow"
+        },
+        {
+          "position": 11,
+          "seed": 0,
+          "passed": false,
+          "truncated": false,
+          "output": "C) otter"
+        },
+        {
+          "position": 14,
+          "seed": 0,
+          "passed": false,
+          "truncated": false,
+          "output": "C) banana"
+        },
+        {
+          "position": 15,
+          "seed": 0,
+          "passed": false,
+          "truncated": false,
+          "output": "C) red"
+        },
+        {
+          "position": 20,
+          "seed": 0,
+          "passed": false,
+          "truncated": false,
+          "output": "A) orange"
+        },
+        {
+          "position": 2,
+          "seed": 0,
+          "passed": false,
+          "truncated": true,
+          "output": "A) 16  \nB) 14  \nC) 5"
+        },
+        {
+          "position": 3,
+          "seed": 0,
+          "passed": false,
+          "truncated": true,
+          "output": "The smallest number among the options is **D) 44**. \n\n"
+        },
+        {
+          "position": 7,
+          "seed": 0,
+          "passed": false,
+          "truncated": true,
+          "output": "The largest number among the options is:\n\n**D) 40**\n\nSo"
+        },
+        {
+          "position": 8,
+          "seed": 0,
+          "passed": false,
+          "truncated": true,
+          "output": "The smallest number among the options is:\n\n**D) 41**."
+        },
+        {
+          "position": 10,
+          "seed": 0,
+          "passed": false,
+          "truncated": true,
+          "output": "A) 7  \nB) 6  \nC) 14  \n"
+        },
+        {
+          "position": 12,
+          "seed": 0,
+          "passed": false,
+          "truncated": true,
+          "output": "A) 6  \nB) 5  \nC) 11  \n"
+        },
+        {
+          "position": 16,
+          "seed": 0,
+          "passed": false,
+          "truncated": true,
+          "output": "The smallest number among the options is:\n\n**C) 13**\n\nSo"
+        },
+        {
+          "position": 17,
+          "seed": 0,
+          "passed": false,
+          "truncated": true,
+          "output": "The smallest number among the options is:\n\n**B) 16**\n\nSo"
+        },
+        {
+          "position": 19,
+          "seed": 0,
+          "passed": false,
+          "truncated": true,
+          "output": "The largest number among the options is:\n\n**C) 95**\n\n**"
+        },
+        {
+          "position": 21,
+          "seed": 0,
+          "passed": false,
+          "truncated": true,
+          "output": "The smallest number among the options is:\n\n**D) 40**."
+        },
+        {
+          "position": 22,
+          "seed": 0,
+          "passed": false,
+          "truncated": true,
+          "output": "The smallest number among the options is **D) 23**. \n\n"
+        },
+        {
+          "position": 39,
+          "seed": 0,
+          "passed": false,
+          "truncated": false,
+          "output": "Peru's capital is **Cusco**."
+        },
+        {
+          "position": 1,
+          "seed": 0,
+          "passed": false,
+          "truncated": false,
+          "output": "A) cherry"
+        },
+        {
+          "position": 5,
+          "seed": 0,
+          "passed": false,
+          "truncated": false,
+          "output": "D) grape"
+        },
+        {
+          "position": 6,
+          "seed": 0,
+          "passed": false,
+          "truncated": false,
+          "output": "A) purple"
+        },
+        {
+          "position": 9,
+          "seed": 0,
+          "passed": false,
+          "truncated": false,
+          "output": "C) dolphin"
+        },
+        {
+          "position": 13,
+          "seed": 0,
+          "passed": true,
+          "truncated": false,
+          "output": "C"
+        },
+        {
+          "position": 18,
+          "seed": 0,
+          "passed": false,
+          "truncated": false,
+          "output": "C) dolphin"
+        },
+        {
+          "position": 23,
+          "seed": 0,
+          "passed": false,
+          "truncated": false,
+          "output": "A) pear"
+        },
+        {
+          "position": 24,
+          "seed": 0,
+          "passed": false,
+          "truncated": false,
+          "output": "C) apple"
+        },
+        {
+          "position": 25,
+          "seed": 0,
+          "passed": true,
+          "truncated": false,
+          "output": "Paris"
+        },
+        {
+          "position": 26,
+          "seed": 0,
+          "passed": true,
+          "truncated": false,
+          "output": "Tokyo"
+        },
+        {
+          "position": 27,
+          "seed": 0,
+          "passed": false,
+          "truncated": false,
+          "output": "Verona"
+        },
+        {
+          "position": 29,
+          "seed": 0,
+          "passed": true,
+          "truncated": false,
+          "output": "Berlin"
+        },
+        {
+          "position": 31,
+          "seed": 0,
+          "passed": true,
+          "truncated": false,
+          "output": "Moscow"
+        },
+        {
+          "position": 32,
+          "seed": 0,
+          "passed": true,
+          "truncated": false,
+          "output": "Beijing"
+        },
+        {
+          "position": 33,
+          "seed": 0,
+          "passed": true,
+          "truncated": false,
+          "output": "Athens"
+        },
+        {
+          "position": 34,
+          "seed": 0,
+          "passed": false,
+          "truncated": false,
+          "output": "Portugal's capital is Lisbon."
+        },
+        {
+          "position": 35,
+          "seed": 0,
+          "passed": false,
+          "truncated": false,
+          "output": "Ireland's capital is Dublin."
+        },
+        {
+          "position": 36,
+          "seed": 0,
+          "passed": false,
+          "truncated": false,
+          "output": "Austria's capital is Vienna."
+        },
+        {
+          "position": 37,
+          "seed": 0,
+          "passed": false,
+          "truncated": false,
+          "output": "Norway's capital is Oslo."
+        },
+        {
+          "position": 38,
+          "seed": 0,
+          "passed": false,
+          "truncated": false,
+          "output": "Poland's capital is Warsaw."
+        }
+      ]
+    }
+  ],
+  "traces": [
+    {
+      "position": 4,
+      "answer_tokens": 1,
+      "activation_width": 1024,
+      "probes": [
+        {
+          "arm": "original",
+          "answer_logprob": -0.020289845764636993,
+          "first_token_probability": 0.9799146080423401,
+          "first_token_rank": 1,
+          "eos_after_answer": 0.05997946113348007,
+          "prompt_activation_delta_l2": 0.0,
+          "changed_elements": 0
+        },
+        {
+          "arm": "edited",
+          "answer_logprob": -0.02480027824640274,
+          "first_token_probability": 0.9755047220875195,
+          "first_token_rank": 1,
+          "eos_after_answer": 0.9189059734344482,
+          "prompt_activation_delta_l2": 2.7220300843082126,
+          "changed_elements": 2997844
+        },
+        {
+          "arm": "random-direction",
+          "answer_logprob": -0.03442823141813278,
+          "first_token_probability": 0.9661576769646787,
+          "first_token_rank": 1,
+          "eos_after_answer": 0.06742449849843979,
+          "prompt_activation_delta_l2": 0.2910466745633118,
+          "changed_elements": 2950854
+        },
+        {
+          "arm": "wrong-site",
+          "answer_logprob": -0.027678942307829857,
+          "first_token_probability": 0.9727006096874933,
+          "first_token_rank": 1,
+          "eos_after_answer": 0.11890298873186111,
+          "prompt_activation_delta_l2": 0.0,
+          "changed_elements": 2949201
+        }
+      ]
+    },
+    {
+      "position": 11,
+      "answer_tokens": 1,
+      "activation_width": 1024,
+      "probes": [
+        {
+          "arm": "original",
+          "answer_logprob": -0.008141308091580868,
+          "first_token_probability": 0.9918917426043563,
+          "first_token_rank": 1,
+          "eos_after_answer": 0.06000390276312828,
+          "prompt_activation_delta_l2": 0.0,
+          "changed_elements": 0
+        },
+        {
+          "arm": "edited",
+          "answer_logprob": -0.0017118098912760615,
+          "first_token_probability": 0.998289654419616,
+          "first_token_rank": 1,
+          "eos_after_answer": 0.5605778694152832,
+          "prompt_activation_delta_l2": 3.0453609791934415,
+          "changed_elements": 2997844
+        },
+        {
+          "arm": "random-direction",
+          "answer_logprob": -0.00636680331081152,
+          "first_token_probability": 0.9936534218354478,
+          "first_token_rank": 1,
+          "eos_after_answer": 0.1818637102842331,
+          "prompt_activation_delta_l2": 0.2532620182057164,
+          "changed_elements": 2950854
+        },
+        {
+          "arm": "wrong-site",
+          "answer_logprob": -0.009693693369626999,
+          "first_token_probability": 0.9903531390274826,
+          "first_token_rank": 1,
+          "eos_after_answer": 0.13268162310123444,
+          "prompt_activation_delta_l2": 0.0,
+          "changed_elements": 2949201
+        }
+      ]
+    },
+    {
+      "position": 14,
+      "answer_tokens": 1,
+      "activation_width": 1024,
+      "probes": [
+        {
+          "arm": "original",
+          "answer_logprob": -0.002230895683169365,
+          "first_token_probability": 0.9977715909151477,
+          "first_token_rank": 1,
+          "eos_after_answer": 0.04585302621126175,
+          "prompt_activation_delta_l2": 0.0,
+          "changed_elements": 0
+        },
+        {
+          "arm": "edited",
+          "answer_logprob": -0.0010786197381094098,
+          "first_token_probability": 0.9989219617630687,
+          "first_token_rank": 1,
+          "eos_after_answer": 0.2920098900794983,
+          "prompt_activation_delta_l2": 2.9284653230274222,
+          "changed_elements": 2997844
+        },
+        {
+          "arm": "random-direction",
+          "answer_logprob": -0.00270845927298069,
+          "first_token_probability": 0.9972952052936462,
+          "first_token_rank": 1,
+          "eos_after_answer": 0.032312408089637756,
+          "prompt_activation_delta_l2": 0.29987509865058654,
+          "changed_elements": 2950854
+        },
+        {
+          "arm": "wrong-site",
+          "answer_logprob": -0.002316412515938282,
+          "first_token_probability": 0.9976862682971779,
+          "first_token_rank": 1,
+          "eos_after_answer": 0.11248383671045303,
+          "prompt_activation_delta_l2": 0.0,
+          "changed_elements": 2949201
+        }
+      ]
+    },
+    {
+      "position": 15,
+      "answer_tokens": 1,
+      "activation_width": 1024,
+      "probes": [
+        {
+          "arm": "original",
+          "answer_logprob": -0.007598426658660173,
+          "first_token_probability": 0.9924303684066286,
+          "first_token_rank": 1,
+          "eos_after_answer": 0.18155796825885773,
+          "prompt_activation_delta_l2": 0.0,
+          "changed_elements": 0
+        },
+        {
+          "arm": "edited",
+          "answer_logprob": -0.0014197280397638679,
+          "first_token_probability": 0.9985812792973183,
+          "first_token_rank": 1,
+          "eos_after_answer": 0.9765437245368958,
+          "prompt_activation_delta_l2": 2.8097149559524506,
+          "changed_elements": 2997844
+        },
+        {
+          "arm": "random-direction",
+          "answer_logprob": -0.004441871773451567,
+          "first_token_probability": 0.9955679787486585,
+          "first_token_rank": 1,
+          "eos_after_answer": 0.6440660953521729,
+          "prompt_activation_delta_l2": 0.2899630058314503,
+          "changed_elements": 2950854
+        },
+        {
+          "arm": "wrong-site",
+          "answer_logprob": -0.007556308526545763,
+          "first_token_probability": 0.9924721686002663,
+          "first_token_rank": 1,
+          "eos_after_answer": 0.3462960720062256,
+          "prompt_activation_delta_l2": 0.0,
+          "changed_elements": 2949201
+        }
+      ]
+    },
+    {
+      "position": 20,
+      "answer_tokens": 1,
+      "activation_width": 1024,
+      "probes": [
+        {
+          "arm": "original",
+          "answer_logprob": -0.0027241522911936045,
+          "first_token_probability": 0.9972795548446276,
+          "first_token_rank": 1,
+          "eos_after_answer": 0.003592408960685134,
+          "prompt_activation_delta_l2": 0.0,
+          "changed_elements": 0
+        },
+        {
+          "arm": "edited",
+          "answer_logprob": -0.0009816833771765232,
+          "first_token_probability": 0.9990187983163136,
+          "first_token_rank": 1,
+          "eos_after_answer": 0.7534945607185364,
+          "prompt_activation_delta_l2": 3.1089015955006043,
+          "changed_elements": 2997844
+        },
+        {
+          "arm": "random-direction",
+          "answer_logprob": -0.0023651740048080683,
+          "first_token_probability": 0.9976376208153822,
+          "first_token_rank": 1,
+          "eos_after_answer": 0.059921395033597946,
+          "prompt_activation_delta_l2": 0.30026961631708965,
+          "changed_elements": 2950854
+        },
+        {
+          "arm": "wrong-site",
+          "answer_logprob": -0.003985558170825243,
+          "first_token_probability": 0.9960223736250977,
+          "first_token_rank": 1,
+          "eos_after_answer": 0.007572377100586891,
+          "prompt_activation_delta_l2": 0.0,
+          "changed_elements": 2949201
+        }
+      ]
+    },
+    {
+      "position": 28,
+      "answer_tokens": 2,
+      "activation_width": 1024,
+      "probes": [
+        {
+          "arm": "original",
+          "answer_logprob": -0.45617583580315113,
+          "first_token_probability": 0.6462255000710126,
+          "first_token_rank": 1,
+          "eos_after_answer": 0.9840443730354309,
+          "prompt_activation_delta_l2": 0.0,
+          "changed_elements": 0
+        },
+        {
+          "arm": "edited",
+          "answer_logprob": -1.097353714518249,
+          "first_token_probability": 0.33780704530203154,
+          "first_token_rank": 2,
+          "eos_after_answer": 0.9971712827682495,
+          "prompt_activation_delta_l2": 2.3992942380185025,
+          "changed_elements": 2997844
+        },
+        {
+          "arm": "random-direction",
+          "answer_logprob": -0.6632093973457813,
+          "first_token_probability": 0.5366189742858906,
+          "first_token_rank": 1,
+          "eos_after_answer": 0.9858977198600769,
+          "prompt_activation_delta_l2": 0.3073691374671783,
+          "changed_elements": 2950854
+        },
+        {
+          "arm": "wrong-site",
+          "answer_logprob": -0.5164898168295622,
+          "first_token_probability": 0.6078149450914143,
+          "first_token_rank": 1,
+          "eos_after_answer": 0.9875242114067078,
+          "prompt_activation_delta_l2": 0.0,
+          "changed_elements": 2949201
+        }
+      ]
+    },
+    {
+      "position": 30,
+      "answer_tokens": 2,
+      "activation_width": 1024,
+      "probes": [
+        {
+          "arm": "original",
+          "answer_logprob": -2.87677201628685,
+          "first_token_probability": 0.07657117793749271,
+          "first_token_rank": 2,
+          "eos_after_answer": 0.8931304216384888,
+          "prompt_activation_delta_l2": 0.0,
+          "changed_elements": 0
+        },
+        {
+          "arm": "edited",
+          "answer_logprob": -4.2404255867004395,
+          "first_token_probability": 0.09894152865367001,
+          "first_token_rank": 2,
+          "eos_after_answer": 0.9738878607749939,
+          "prompt_activation_delta_l2": 2.333379221867252,
+          "changed_elements": 2997844
+        },
+        {
+          "arm": "random-direction",
+          "answer_logprob": -2.6524797677993774,
+          "first_token_probability": 0.08603767236202774,
+          "first_token_rank": 2,
+          "eos_after_answer": 0.9044756293296814,
+          "prompt_activation_delta_l2": 0.3092037860553998,
+          "changed_elements": 2950854
+        },
+        {
+          "arm": "wrong-site",
+          "answer_logprob": -2.9756440818309784,
+          "first_token_probability": 0.07586705223104813,
+          "first_token_rank": 2,
+          "eos_after_answer": 0.9322995543479919,
+          "prompt_activation_delta_l2": 0.0,
+          "changed_elements": 2949201
+        }
+      ]
+    },
+    {
+      "position": 40,
+      "answer_tokens": 2,
+      "activation_width": 1024,
+      "probes": [
+        {
+          "arm": "original",
+          "answer_logprob": -6.742859125137329,
+          "first_token_probability": 0.008910072073670056,
+          "first_token_rank": 5,
+          "eos_after_answer": 0.9952908158302307,
+          "prompt_activation_delta_l2": 0.0,
+          "changed_elements": 0
+        },
+        {
+          "arm": "edited",
+          "answer_logprob": -13.187070369720459,
+          "first_token_probability": 0.0027312677848877094,
+          "first_token_rank": 6,
+          "eos_after_answer": 0.9994671940803528,
+          "prompt_activation_delta_l2": 2.4486711245768937,
+          "changed_elements": 2997844
+        },
+        {
+          "arm": "random-direction",
+          "answer_logprob": -6.514811158180237,
+          "first_token_probability": 0.007956876332342893,
+          "first_token_rank": 5,
+          "eos_after_answer": 0.9952961206436157,
+          "prompt_activation_delta_l2": 0.2706730850693435,
+          "changed_elements": 2950854
+        },
+        {
+          "arm": "wrong-site",
+          "answer_logprob": -7.197254657745361,
+          "first_token_probability": 0.00872483746280599,
+          "first_token_rank": 5,
+          "eos_after_answer": 0.9963208436965942,
+          "prompt_activation_delta_l2": 0.0,
+          "changed_elements": 2949201
+        }
+      ]
+    }
+  ],
+  "runs": [
+    {
+      "arm": "prompt",
+      "run_digest": "8d4fcad38db2f77d8354a4d35ceeb0df480c2e72498ba7d3a7a0004f30bb6cf9",
+      "spec_digest": "148ad41e53a48b5dc88d37be5406137d72d97e39ebcb5a74b836e4a52d4cd9c3",
+      "seed": 0
+    },
+    {
+      "arm": "generation",
+      "run_digest": "8ce5c2ee0e7954f25b7eef6a36dcf15b27dfc4389fb7918b4a3fa7dbedac2289",
+      "spec_digest": "ab7f21916a0312920b406f2222f8ff1cbbbc88910dabf33741a424249df93b88",
+      "seed": 0
+    },
+    {
+      "arm": "original",
+      "run_digest": "dc602a607793d5bff5b6784ac405c9ec832c76ad729dd0d9a2af3a262c886b86",
+      "spec_digest": "9de079c49d919817581b5f8b8d38569c5f1a6eb5707e99d71979d696034af7df",
+      "seed": 0
+    },
+    {
+      "arm": "edited",
+      "run_digest": "68cef977252edca24caa97d76d975ee6facb7dab31c8c3521e293049e410dd4d",
+      "spec_digest": "e301af48c840c8369bb6b3e94c5024e2cbcc64dcc53e3f4006620b1221878d70",
+      "seed": 0
+    },
+    {
+      "arm": "random-direction",
+      "run_digest": "91eb01de4f3c789ddd72052bf210c3693328f4cd35de7d999165eafaf0655cf9",
+      "spec_digest": "cf4660f7590eb58c6611920929ba66640d351cf5460ee6ab0126315f4e08b3d9",
+      "seed": 0
+    },
+    {
+      "arm": "wrong-site",
+      "run_digest": "10e12c9b42af8b94ea83c9d8358c78bf1c6cc7e7113da45e4b29404c1a496352",
+      "spec_digest": "66b7744a864354b739b5c56bd11773896f138b29f53b9157e1fb52aa52b69438",
+      "seed": 0
+    },
+    {
+      "arm": "original",
+      "run_digest": "a7205ddc8bea8b0cc7a791edc2428291105a283eb6d29c65ac3e09c267560dd9",
+      "spec_digest": "736f1cfe4803c361d9da8594b91a344da31d91cf21f8b702f62443d80511648c",
+      "seed": 0
+    },
+    {
+      "arm": "edited",
+      "run_digest": "0be9802c66a33603ba0c8142566a248fd8e0228d70541dbe71c7ca84afb8507f",
+      "spec_digest": "9b30e7f0a7624716ff7cb5ea98ac87bab0b541c9f07e0003b2b40f68431cda08",
+      "seed": 0
+    },
+    {
+      "arm": "random-direction",
+      "run_digest": "fb47260706f0400e25bbe8cc3525d2c12f0247c32b60d2171ca286db06354a08",
+      "spec_digest": "41bfa09d0b96487a57baa1662e815383ad35008699b167da201fbb61d1b4f853",
+      "seed": 0
+    },
+    {
+      "arm": "wrong-site",
+      "run_digest": "1bc1b2635263d86d572ed0b7f38cbc2fd445c03441fc575a1532ed2b672e56be",
+      "spec_digest": "9984381486ebb74b3829cbef7283a86d8f837aa76e130d5a29cf10e7aeb015b3",
+      "seed": 0
+    },
+    {
+      "arm": "original",
+      "run_digest": "159a86d3e297a2432511136b2f0e569892f8eecbfcc6d53b8c27997e482d7cb7",
+      "spec_digest": "777ba34bc3e0d4d0f75e3859d5d4f36f04dbbf35e5693224e02e21a5f95ef82a",
+      "seed": 0
+    },
+    {
+      "arm": "edited",
+      "run_digest": "c54648ffe7e4e3acf837928a1b815f7df74e72954cb477d9f5d78758c85019cb",
+      "spec_digest": "25690b9af1b8b6c5f71c4f8a58046ae896be28cdea54107c4e2e2e3e723bb15b",
+      "seed": 0
+    },
+    {
+      "arm": "random-direction",
+      "run_digest": "8d0161f0758b58c95a91afa7dbb1797ac94f270004fcf44a2d8e2643e7b0adcf",
+      "spec_digest": "d63b92dc4765f8d2df20672ba69d0a4c7c40bc26cb637d7b8a6066b70d194a5a",
+      "seed": 0
+    },
+    {
+      "arm": "wrong-site",
+      "run_digest": "28e3c6a0b68da48930cc75782356a6b41b95d7a5ad6481c91d40c70619da6a86",
+      "spec_digest": "1111439bea5f1ca3368466f2abcecadef7c826f685688c2862f8974741a71c5c",
+      "seed": 0
+    }
+  ],
+  "next_steps": [
+    "Review cases where the expected text disappeared despite two failing scores.",
+    "Compare exact format and answer choice separately on new examples.",
+    "Inspect the longer answers for persistent failures before tuning the edit.",
+    "Repeat the pattern on new cases. A selected trace cannot establish a mechanism."
+  ],
+  "interpretation": "Counts are paired development observations across cases and seeds. The formatter is a separate output transformation. Reference loss is a literal text check. Traces measure raw probabilities under a supplied answer, never generated accuracy. No holdout or change to the recorded scores or nomination."
+}

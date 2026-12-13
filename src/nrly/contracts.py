@@ -101,6 +101,7 @@ class TaskAdapterSpec(Contract):
 
 
 class DiagnosticSpec(Contract):
+    measure_eos: bool = Field(default=False, exclude_if=lambda v: not v)
     top_k: int = Field(default=5, ge=0, le=50)
     max_tokens: int = Field(default=4096, ge=1, le=32768)
     max_logits_elements: int = Field(
@@ -563,6 +564,10 @@ class TokenObservation(TokenAlternative):
 
 
 class ContinuationScore(Contract):
+    # The next-token mass of all configured stop IDs, after the supplied answer.
+    eos_probability: float | None = Field(
+        default=None, ge=0, le=1, exclude_if=lambda v: v is None
+    )
     mode: Literal["teacher_forced"] = "teacher_forced"
     tokenization: Literal["separate_prompt_and_continuation"] = "separate_prompt_and_continuation"
     prompt_tokens: int = Field(ge=1)

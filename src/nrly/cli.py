@@ -55,6 +55,7 @@ def emit(value: Any) -> None:
 def parser() -> argparse.ArgumentParser:
     from nrly.artifact_cli import register_artifact_commands
     from nrly.decision_cli import register_decision_commands
+    from nrly.investigation_cli import register_investigation
     from nrly.lever_cli import register_lever_commands
 
     result = argparse.ArgumentParser(description="nrly — weight-space programming workbench")
@@ -63,6 +64,7 @@ def parser() -> argparse.ArgumentParser:
     commands = result.add_subparsers(dest="command", required=True)
     register_artifact_commands(commands)
     register_decision_commands(commands)
+    register_investigation(commands)
     register_lever_commands(commands)
     run = commands.add_parser("run", help="execute a JSON experiment specification")
     run.add_argument("spec", type=Path)
@@ -131,6 +133,8 @@ def parser() -> argparse.ArgumentParser:
             "dial",
             "dial-exploration",
             "dial-influence",
+            "investigation",
+            "investigation-request",
             "lever-derive-request",
             "lever-dial-request",
             "lever-referee-request",
@@ -192,6 +196,11 @@ def parser() -> argparse.ArgumentParser:
 
 
 def execute(args: argparse.Namespace) -> int:
+    if args.command == "investigate":
+        from nrly.investigation_cli import execute_investigation
+
+        emit(execute_investigation(args))
+        return 0
     if args.command == "decision":
         from nrly.decision_cli import execute_decision_command
 
@@ -242,6 +251,7 @@ def execute(args: argparse.Namespace) -> int:
         from nrly.deployment import PatchManifest, PortablePatchManifest
         from nrly.dial_influence import DialInfluence
         from nrly.exploration import DialExploration
+        from nrly.investigation import Investigation, InvestigationRequest
         from nrly.lever_app import DeriveRequest, DialRequest, LegendRequest, RefereeRequest
         from nrly.lever_assessment import LeverAssessment
         from nrly.lever_contracts import Dial, LeverEntry, RecipeSpec
@@ -255,6 +265,8 @@ def execute(args: argparse.Namespace) -> int:
             "dial": Dial,
             "dial-exploration": DialExploration,
             "dial-influence": DialInfluence,
+            "investigation": Investigation,
+            "investigation-request": InvestigationRequest,
             "lever-assessment": LeverAssessment,
             "lever-execution-plan": LeverExecutionPlan,
             "recipe": RecipeSpec,

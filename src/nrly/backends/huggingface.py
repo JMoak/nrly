@@ -227,7 +227,8 @@ class HuggingFaceBackend(TorchBackend):
         self._check_context(prompt.shape[-1], count)
         combined = torch.cat((prompt, continuation), dim=-1)
         selective = "logits_to_keep" in inspect.signature(self.model.forward).parameters
-        rows = count if selective else combined.shape[-1]
+        requested_rows = count + int(diagnostics.measure_eos)
+        rows = requested_rows if selective else combined.shape[-1]
         vocabulary = getattr(self.model.config, "vocab_size", None)
         if not isinstance(vocabulary, int) or vocabulary <= 0:
             raise NrlyError("unsupported_operation", "model must declare its vocabulary size")
@@ -237,7 +238,7 @@ class HuggingFaceBackend(TorchBackend):
         logits_start = prompt.shape[-1] - 1 if selective else 0
         if selective:
             forward_options["logits_to_keep"] = torch.arange(
-                logits_start, logits_start + count, device=prompt.device
+                logits_start, logits_start + requested_rows, device=prompt.device
             )
         result = self.model(
             input_ids=combined,
@@ -258,7 +259,7 @@ class HuggingFaceBackend(TorchBackend):
 
         if logits.numel() > diagnostics.max_logits_elements:
             raise NrlyError("invalid_backend_result", "model exceeded requested diagnostic logits")
-        return score_continuation(
+        score = score_continuation(
             logits,
             continuation[0],
             prompt.shape[-1],
@@ -266,3 +267,19 @@ class HuggingFaceBackend(TorchBackend):
             decode,
             logits_start=logits_start,
         )
+        if not diagnostics.measure_eos:
+            return score
+        # Use the row *after* the answer. This is raw next-token mass, before any
+        # generation-specific penalties, minimum lengths or sampling filters.
+        configured = getattr(self.model.generation_config, "eos_token_id", None)
+        eos = configured if configured is not None else self.tokenizer.eos_token_id
+        ids = eos if isinstance(eos, (list, tuple)) else [eos]
+        if not ids or any(type(i) is not int or not 0 <= i < logits.shape[-1] for i in ids):
+            raise NrlyError("unsupported_operation", "model needs valid end-of-sequence IDs")
+        if logits.shape[1] != rows:
+            raise NrlyError("invalid_backend_result", "missing post-answer logits")
+        row = logits[0, -1].float()
+        if not bool(torch.isfinite(row).all()):
+            raise NrlyError("nonfinite_tensor", "nonfinite post-answer logits")
+        mass = row.softmax(-1)[sorted(set(ids))].sum().clamp(max=1).item()
+        return score.model_copy(update={"eos_probability": float(mass)})

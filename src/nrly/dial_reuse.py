@@ -246,6 +246,7 @@ def prepare_reuse(
     *,
     collect: bool,
     max_run_bytes: int | None = None,
+    retain_answers: bool = False,
 ) -> Reuse:
     """Check every referenced measurement before scheduling any new model work."""
     receipt, previous, identity = _source(root, entry)
@@ -293,7 +294,7 @@ def prepare_reuse(
             raise NrlyError("reuse_mismatch", "a run does not match this dial and scoring policy")
         refs[key] = ref
         if collect:
-            reports[key] = dial_report(report)
+            reports[key] = report if retain_answers else dial_report(report)
     assert entry.dial is not None
     complete = {
         strength

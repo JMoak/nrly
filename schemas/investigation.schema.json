@@ -1,0 +1,759 @@
+{
+  "$defs": {
+    "AnswerPreview": {
+      "additionalProperties": false,
+      "properties": {
+        "before": {
+          "maxLength": 512,
+          "title": "Before",
+          "type": "string"
+        },
+        "after": {
+          "maxLength": 512,
+          "title": "After",
+          "type": "string"
+        },
+        "expected": {
+          "anyOf": [
+            {
+              "maxLength": 512,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Expected"
+        },
+        "clipped": {
+          "title": "Clipped",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "before",
+        "after",
+        "expected",
+        "clipped"
+      ],
+      "title": "AnswerPreview",
+      "type": "object"
+    },
+    "Arm": {
+      "additionalProperties": false,
+      "properties": {
+        "strength": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Strength"
+        },
+        "strict": {
+          "$ref": "#/$defs/Score"
+        },
+        "formatted": {
+          "$ref": "#/$defs/Score"
+        },
+        "formatted_answers": {
+          "minimum": 0,
+          "title": "Formatted Answers",
+          "type": "integer"
+        },
+        "formatted_target_disagreements": {
+          "minimum": 0,
+          "title": "Formatted Target Disagreements",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "strength",
+        "strict",
+        "formatted",
+        "formatted_answers",
+        "formatted_target_disagreements"
+      ],
+      "title": "Arm",
+      "type": "object"
+    },
+    "ArmName": {
+      "enum": [
+        "original",
+        "edited",
+        "random-direction",
+        "wrong-site"
+      ],
+      "type": "string"
+    },
+    "Behavior": {
+      "additionalProperties": false,
+      "properties": {
+        "target_observations": {
+          "minimum": 1,
+          "title": "Target Observations",
+          "type": "integer"
+        },
+        "regression_observations": {
+          "minimum": 1,
+          "title": "Regression Observations",
+          "type": "integer"
+        },
+        "choice_observations": {
+          "minimum": 0,
+          "title": "Choice Observations",
+          "type": "integer"
+        },
+        "target_gains": {
+          "minimum": 0,
+          "title": "Target Gains",
+          "type": "integer"
+        },
+        "target_losses": {
+          "minimum": 0,
+          "title": "Target Losses",
+          "type": "integer"
+        },
+        "format_recoveries": {
+          "minimum": 0,
+          "title": "Format Recoveries",
+          "type": "integer"
+        },
+        "reference_losses": {
+          "minimum": 0,
+          "title": "Reference Losses",
+          "type": "integer"
+        },
+        "persistent_target_truncations": {
+          "minimum": 0,
+          "title": "Persistent Target Truncations",
+          "type": "integer"
+        },
+        "changed_failures": {
+          "minimum": 0,
+          "title": "Changed Failures",
+          "type": "integer"
+        },
+        "arms": {
+          "items": {
+            "$ref": "#/$defs/Arm"
+          },
+          "maxItems": 33,
+          "minItems": 2,
+          "title": "Arms",
+          "type": "array"
+        },
+        "observations": {
+          "items": {
+            "$ref": "#/$defs/Observation"
+          },
+          "maxItems": 384,
+          "title": "Observations",
+          "type": "array"
+        },
+        "preview_omitted": {
+          "minimum": 0,
+          "title": "Preview Omitted",
+          "type": "integer"
+        },
+        "trace_candidates": {
+          "items": {
+            "type": "integer"
+          },
+          "maxItems": 12,
+          "title": "Trace Candidates",
+          "type": "array"
+        }
+      },
+      "required": [
+        "target_observations",
+        "regression_observations",
+        "choice_observations",
+        "target_gains",
+        "target_losses",
+        "format_recoveries",
+        "reference_losses",
+        "persistent_target_truncations",
+        "changed_failures",
+        "arms",
+        "observations",
+        "preview_omitted",
+        "trace_candidates"
+      ],
+      "title": "Behavior",
+      "type": "object"
+    },
+    "Evidence": {
+      "additionalProperties": false,
+      "properties": {
+        "arm": {
+          "$ref": "#/$defs/RunKind"
+        },
+        "run_digest": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Run Digest",
+          "type": "string"
+        },
+        "spec_digest": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Spec Digest",
+          "type": "string"
+        },
+        "seed": {
+          "maximum": 4294967295,
+          "minimum": 0,
+          "title": "Seed",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "arm",
+        "run_digest",
+        "spec_digest",
+        "seed"
+      ],
+      "title": "Evidence",
+      "type": "object"
+    },
+    "Observation": {
+      "additionalProperties": false,
+      "properties": {
+        "position": {
+          "maximum": 10000,
+          "minimum": 1,
+          "title": "Position",
+          "type": "integer"
+        },
+        "seed": {
+          "maximum": 4294967295,
+          "minimum": 0,
+          "title": "Seed",
+          "type": "integer"
+        },
+        "role": {
+          "$ref": "#/$defs/Role"
+        },
+        "signal": {
+          "$ref": "#/$defs/Signal"
+        },
+        "before_passed": {
+          "title": "Before Passed",
+          "type": "boolean"
+        },
+        "after_passed": {
+          "title": "After Passed",
+          "type": "boolean"
+        },
+        "before_truncated": {
+          "title": "Before Truncated",
+          "type": "boolean"
+        },
+        "after_truncated": {
+          "title": "After Truncated",
+          "type": "boolean"
+        },
+        "output_changed": {
+          "title": "Output Changed",
+          "type": "boolean"
+        },
+        "answers": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AnswerPreview"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "position",
+        "seed",
+        "role",
+        "signal",
+        "before_passed",
+        "after_passed",
+        "before_truncated",
+        "after_truncated",
+        "output_changed"
+      ],
+      "title": "Observation",
+      "type": "object"
+    },
+    "Probe": {
+      "additionalProperties": false,
+      "properties": {
+        "arm": {
+          "$ref": "#/$defs/ArmName"
+        },
+        "answer_logprob": {
+          "maximum": 0,
+          "title": "Answer Logprob",
+          "type": "number"
+        },
+        "first_token_probability": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "First Token Probability",
+          "type": "number"
+        },
+        "first_token_rank": {
+          "minimum": 1,
+          "title": "First Token Rank",
+          "type": "integer"
+        },
+        "eos_after_answer": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Eos After Answer",
+          "type": "number"
+        },
+        "prompt_activation_delta_l2": {
+          "minimum": 0,
+          "title": "Prompt Activation Delta L2",
+          "type": "number"
+        },
+        "changed_elements": {
+          "minimum": 0,
+          "title": "Changed Elements",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "arm",
+        "answer_logprob",
+        "first_token_probability",
+        "first_token_rank",
+        "eos_after_answer",
+        "prompt_activation_delta_l2",
+        "changed_elements"
+      ],
+      "title": "Probe",
+      "type": "object"
+    },
+    "Reference": {
+      "additionalProperties": false,
+      "properties": {
+        "method": {
+          "$ref": "#/$defs/ReferenceName"
+        },
+        "strict": {
+          "$ref": "#/$defs/Score"
+        },
+        "outcomes": {
+          "items": {
+            "$ref": "#/$defs/ReferenceOutcome"
+          },
+          "maxItems": 384,
+          "minItems": 1,
+          "title": "Outcomes",
+          "type": "array"
+        }
+      },
+      "required": [
+        "method",
+        "strict",
+        "outcomes"
+      ],
+      "title": "Reference",
+      "type": "object"
+    },
+    "ReferenceName": {
+      "enum": [
+        "prompt",
+        "generation"
+      ],
+      "type": "string"
+    },
+    "ReferenceOutcome": {
+      "additionalProperties": false,
+      "properties": {
+        "position": {
+          "maximum": 10000,
+          "minimum": 1,
+          "title": "Position",
+          "type": "integer"
+        },
+        "seed": {
+          "maximum": 4294967295,
+          "minimum": 0,
+          "title": "Seed",
+          "type": "integer"
+        },
+        "passed": {
+          "title": "Passed",
+          "type": "boolean"
+        },
+        "truncated": {
+          "title": "Truncated",
+          "type": "boolean"
+        },
+        "output": {
+          "anyOf": [
+            {
+              "maxLength": 512,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Output"
+        },
+        "clipped": {
+          "default": false,
+          "title": "Clipped",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "position",
+        "seed",
+        "passed",
+        "truncated"
+      ],
+      "title": "ReferenceOutcome",
+      "type": "object"
+    },
+    "Role": {
+      "enum": [
+        "target",
+        "regression"
+      ],
+      "type": "string"
+    },
+    "RunKind": {
+      "enum": [
+        "original",
+        "edited",
+        "random-direction",
+        "wrong-site",
+        "prompt",
+        "generation"
+      ],
+      "type": "string"
+    },
+    "Score": {
+      "additionalProperties": false,
+      "properties": {
+        "target_passes": {
+          "minimum": 0,
+          "title": "Target Passes",
+          "type": "integer"
+        },
+        "regression_passes": {
+          "minimum": 0,
+          "title": "Regression Passes",
+          "type": "integer"
+        },
+        "broken_regressions": {
+          "minimum": 0,
+          "title": "Broken Regressions",
+          "type": "integer"
+        },
+        "target_truncations": {
+          "minimum": 0,
+          "title": "Target Truncations",
+          "type": "integer"
+        },
+        "regression_truncations": {
+          "minimum": 0,
+          "title": "Regression Truncations",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "target_passes",
+        "regression_passes",
+        "broken_regressions",
+        "target_truncations",
+        "regression_truncations"
+      ],
+      "title": "Score",
+      "type": "object"
+    },
+    "Signal": {
+      "enum": [
+        "recovered_format",
+        "new_pass",
+        "new_failure",
+        "reference_lost",
+        "both_truncated",
+        "changed_failure",
+        "changed_pass",
+        "unchanged"
+      ],
+      "type": "string"
+    },
+    "Trace": {
+      "additionalProperties": false,
+      "properties": {
+        "position": {
+          "maximum": 10000,
+          "minimum": 1,
+          "title": "Position",
+          "type": "integer"
+        },
+        "answer_tokens": {
+          "maximum": 128,
+          "minimum": 1,
+          "title": "Answer Tokens",
+          "type": "integer"
+        },
+        "activation_width": {
+          "maximum": 4096,
+          "minimum": 1,
+          "title": "Activation Width",
+          "type": "integer"
+        },
+        "probes": {
+          "items": {
+            "$ref": "#/$defs/Probe"
+          },
+          "maxItems": 4,
+          "minItems": 2,
+          "title": "Probes",
+          "type": "array"
+        }
+      },
+      "required": [
+        "position",
+        "answer_tokens",
+        "activation_width",
+        "probes"
+      ],
+      "title": "Trace",
+      "type": "object"
+    },
+    "WorkPlan": {
+      "additionalProperties": false,
+      "properties": {
+        "generation_runs": {
+          "minimum": 0,
+          "title": "Generation Runs",
+          "type": "integer"
+        },
+        "generation_cases": {
+          "minimum": 0,
+          "title": "Generation Cases",
+          "type": "integer"
+        },
+        "generation_token_ceiling": {
+          "minimum": 0,
+          "title": "Generation Token Ceiling",
+          "type": "integer"
+        },
+        "trace_runs": {
+          "minimum": 0,
+          "title": "Trace Runs",
+          "type": "integer"
+        },
+        "diagnostic_forwards": {
+          "minimum": 0,
+          "title": "Diagnostic Forwards",
+          "type": "integer"
+        },
+        "trace_positions": {
+          "items": {
+            "type": "integer"
+          },
+          "maxItems": 12,
+          "title": "Trace Positions",
+          "type": "array"
+        },
+        "trace_arms": {
+          "items": {
+            "$ref": "#/$defs/ArmName"
+          },
+          "maxItems": 4,
+          "title": "Trace Arms",
+          "type": "array"
+        },
+        "prompt_suffix": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Prompt Suffix"
+        },
+        "comparison_max_new_tokens": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Comparison Max New Tokens"
+        },
+        "wall_seconds_ceiling": {
+          "minimum": 0,
+          "title": "Wall Seconds Ceiling",
+          "type": "number"
+        }
+      },
+      "required": [
+        "generation_runs",
+        "generation_cases",
+        "generation_token_ceiling",
+        "trace_runs",
+        "diagnostic_forwards",
+        "trace_positions",
+        "trace_arms",
+        "prompt_suffix",
+        "comparison_max_new_tokens",
+        "wall_seconds_ceiling"
+      ],
+      "title": "WorkPlan",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "nrly-investigation/1",
+      "default": "nrly-investigation/1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "evidence": {
+      "const": "exploratory_development",
+      "default": "exploratory_development",
+      "title": "Evidence",
+      "type": "string"
+    },
+    "scope": {
+      "enum": [
+        "engineering_fixture",
+        "real_model"
+      ],
+      "title": "Scope",
+      "type": "string"
+    },
+    "entry_id": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Entry Id",
+      "type": "string"
+    },
+    "dial_digest": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Dial Digest",
+      "type": "string"
+    },
+    "runtime_fingerprint": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Runtime Fingerprint",
+      "type": "string"
+    },
+    "parameters": {
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 8,
+      "minItems": 1,
+      "title": "Parameters",
+      "type": "array"
+    },
+    "strength": {
+      "title": "Strength",
+      "type": "number"
+    },
+    "recorded_nomination": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Recorded Nomination"
+    },
+    "seeds": {
+      "items": {
+        "type": "integer"
+      },
+      "maxItems": 32,
+      "minItems": 1,
+      "title": "Seeds",
+      "type": "array"
+    },
+    "max_new_tokens": {
+      "title": "Max New Tokens",
+      "type": "integer"
+    },
+    "behavior": {
+      "$ref": "#/$defs/Behavior"
+    },
+    "work": {
+      "$ref": "#/$defs/WorkPlan"
+    },
+    "baselines": {
+      "items": {
+        "$ref": "#/$defs/Reference"
+      },
+      "maxItems": 2,
+      "title": "Baselines",
+      "type": "array"
+    },
+    "traces": {
+      "items": {
+        "$ref": "#/$defs/Trace"
+      },
+      "maxItems": 12,
+      "title": "Traces",
+      "type": "array"
+    },
+    "runs": {
+      "items": {
+        "$ref": "#/$defs/Evidence"
+      },
+      "maxItems": 112,
+      "title": "Runs",
+      "type": "array"
+    },
+    "next_steps": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Next Steps",
+      "type": "array"
+    },
+    "interpretation": {
+      "default": "Counts are paired development observations across cases and seeds. The formatter is a separate output transformation. Reference loss is a literal text check. Traces measure raw probabilities under a supplied answer, never generated accuracy. No holdout or change to the recorded scores or nomination.",
+      "title": "Interpretation",
+      "type": "string"
+    }
+  },
+  "required": [
+    "scope",
+    "entry_id",
+    "dial_digest",
+    "runtime_fingerprint",
+    "parameters",
+    "strength",
+    "recorded_nomination",
+    "seeds",
+    "max_new_tokens",
+    "behavior",
+    "work",
+    "baselines",
+    "traces",
+    "runs",
+    "next_steps"
+  ],
+  "title": "Investigation",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

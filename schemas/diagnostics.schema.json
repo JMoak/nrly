@@ -1,6 +1,11 @@
 {
   "additionalProperties": false,
   "properties": {
+    "measure_eos": {
+      "default": false,
+      "title": "Measure Eos",
+      "type": "boolean"
+    },
     "top_k": {
       "default": 5,
       "maximum": 50,

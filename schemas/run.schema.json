@@ -239,6 +239,20 @@
     "ContinuationScore": {
       "additionalProperties": false,
       "properties": {
+        "eos_probability": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Eos Probability"
+        },
         "mode": {
           "const": "teacher_forced",
           "default": "teacher_forced",
@@ -295,6 +309,11 @@
     "DiagnosticSpec": {
       "additionalProperties": false,
       "properties": {
+        "measure_eos": {
+          "default": false,
+          "title": "Measure Eos",
+          "type": "boolean"
+        },
         "top_k": {
           "default": 5,
           "maximum": 50,

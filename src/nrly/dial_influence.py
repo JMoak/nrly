@@ -12,12 +12,18 @@ from typing import Literal
 from pydantic import Field
 
 from nrly.contracts import Contract, NrlyError, digest
-from nrly.dial_reuse import original_request, prepare_reuse
+from nrly.dial_reuse import Reuse, original_request, prepare_reuse
 from nrly.discovery import SelectionPoint, select_candidate, select_observations
 from nrly.evaluation import EvaluationReport
 from nrly.evaluation.statistics import case_means
-from nrly.lever_app import _plan, lever_map, scale_operations
-from nrly.lever_contracts import Dial, DiscoveryMetrics, DiscoveryRule, operations_digest
+from nrly.lever_app import DialRequest, LeverPlan, _plan, lever_map, scale_operations
+from nrly.lever_contracts import (
+    Dial,
+    DiscoveryMetrics,
+    DiscoveryRule,
+    LeverEntry,
+    operations_digest,
+)
 from nrly.levers import _blocks, build_dial
 
 _Role = Literal["target", "regression"]
@@ -215,12 +221,12 @@ def _summarize(
 
 def _check_limits(dial: Dial) -> None:
     if dial.discovery is None or dial.receipt_digest is None:
-        raise NrlyError("reuse_unavailable", "influence requires a local discovery dial receipt")
+        raise NrlyError("reuse_unavailable", "analysis requires a local discovery dial receipt")
     runs = (len(dial.discovery.requested_strengths) + 1) * len(dial.seeds)
     if runs > 128 or runs * dial.cases > 50000:
         raise NrlyError(
             "influence_limit",
-            "influence supports up to 128 requested runs and 50000 case executions",
+            "analysis supports up to 128 requested runs and 50000 case executions",
         )
     if (
         dial.rule.schema_version == "nrly-inference/1"
@@ -244,18 +250,56 @@ def analyze_rules(
     """Use one verification pass for all the rules displayed on an explorer page."""
     if not 1 <= len(rules) <= 6:
         raise NrlyError("influence_limit", "compare one to six discovery rules at a time")
+    data = verified_development(root, entry_id)
+    targets = sum(case.role == "target" for case in data.request.cases)
+    if min(targets, len(data.request.cases) - targets) < 2:
+        raise NrlyError("influence_unavailable", "influence needs two cases per role")
+    return [
+        _summarize(
+            entry_id,
+            data.dial,
+            data.request.discovery
+            if rule is None
+            else DiscoveryRule.model_validate(rule.model_dump(), strict=True),
+            data.baseline,
+            data.points,
+        )
+        for rule in rules
+    ]
+
+
+@dataclass(frozen=True)
+class Development:
+    """Local-only evidence. This includes private inputs and must never be serialized."""
+
+    entry: LeverEntry
+    dial: Dial
+    request: DialRequest
+    plan: LeverPlan
+    reuse: Reuse
+    baseline: list[EvaluationReport]
+    points: dict[float, tuple[str, list[EvaluationReport]]]
+
+
+def verified_development(root: Path, entry_id: str, *, retain_answers: bool = False) -> Development:
+    """Rebuild a bounded development dial before examining any case-level results."""
     levers = lever_map(root)
     entry = levers.get(entry_id)
     dial = entry.dial
     if dial is None:
-        raise NrlyError("reuse_unavailable", "run a development dial before checking influence")
+        raise NrlyError("reuse_unavailable", "run a development dial before analysis")
     _check_limits(dial)
     request = original_request(root, entry_id)
-    targets = sum(case.role == "target" for case in request.cases)
-    if min(targets, len(request.cases) - targets) < 2:
-        raise NrlyError("influence_unavailable", "influence needs two cases per role")
     plan = _plan(root, levers, entry)
-    reuse = prepare_reuse(root, entry, request, plan, collect=True, max_run_bytes=_MAX_RUN_BYTES)
+    reuse = prepare_reuse(
+        root,
+        entry,
+        request,
+        plan,
+        collect=True,
+        max_run_bytes=_MAX_RUN_BYTES,
+        retain_answers=retain_answers,
+    )
     baseline = [reuse.reports[None, seed] for seed in dial.seeds]
     points = {
         point.strength: (
@@ -287,15 +331,4 @@ def analyze_rules(
         raise NrlyError(
             "reuse_mismatch", "the recorded dial differs from its verified measurements"
         )
-    return [
-        _summarize(
-            entry_id,
-            dial,
-            request.discovery
-            if rule is None
-            else DiscoveryRule.model_validate(rule.model_dump(), strict=True),
-            baseline,
-            points,
-        )
-        for rule in rules
-    ]
+    return Development(entry, dial, request, plan, reuse, baseline, points)

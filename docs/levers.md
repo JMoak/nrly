@@ -27,6 +27,7 @@ produced it.
 | Dial | `nrly lever dial ENTRY REQUEST` | Runs the edit at each strength on development cases through the ordinary isolated runner | Exploratory dose-response; nominates one strength or none |
 | Explore | `nrly lever explore ENTRY --page review.html` | Switches discovery thresholds on the same measurements | A read-only comparison of suggestions |
 | Influence | `nrly lever influence ENTRY` | Recomputes the suggestion while omitting one development case at a time | Local sensitivity to individual cases |
+| Investigate | `nrly investigate ENTRY --page behavior.html` | Compares paired outputs and a formatter, with optional fresh baselines and model probes | [Behavior investigation](investigation.md) |
 | Refine | `nrly lever refine ENTRY --neighbors` | Checks the original runs and measures the missing strengths | A new development revision linked to its parent |
 | Nominate | `nrly lever nominate ENTRY STRENGTH` | Operator override when the dial finds no working window | None; the recorded dial keeps its window, so the override is visible |
 | Referee | `nrly lever referee ENTRY REQUEST HOLDOUT` | Operator-only. A registered study on a sealed holdout for exactly the nominated edit | An immutable verdict plus current standing and research usage advice |
@@ -143,6 +144,18 @@ limits and nomination, including any override. The recipient can explore it offl
 Neither file contains prompts, expected answers, model outputs, or local run handles.
 Pages for local entries include the model and lever name. Standalone measurements do
 not authenticate authorship or grant access to the underlying evidence.
+
+### Investigate a measured strength
+
+```sh
+nrly investigate ENTRY --strength 3.5 --page behavior.html
+nrly investigate ENTRY --strength 3.5 --baselines --trace --dry-run
+```
+
+Choose a strength present on your dial or omit the flag for its nomination. The
+[behavior debugger](investigation.md) checks whether a formatter recovers the same
+gains and flags changed answers that still fail. Add `--show-answers` only for a
+private review. The recorded nomination and subsequent referee are unchanged.
 
 ### Check how much one example matters
 

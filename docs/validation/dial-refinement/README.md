@@ -24,6 +24,9 @@ time changed the suggested strength on 3 of 40 checks under the recorded rule an
 15 of 40 under the relaxed rule. These are descriptive counts over the same data.
 No cases were removed from the actual experiment.
 
+The [follow-up investigation](../investigation/README.md) traces the five new
+passes at strength 3.5 and compares them with simpler alternatives.
+
 The [original sweep](initial.html) also shows why a follow-up was useful. At a
 five-point target gain floor, only strength 3 qualified. After testing its neighbors,
 [the same five-point rule](refined.html) admitted 2.5 and 3. At the default

@@ -1,0 +1,41 @@
+{
+  "additionalProperties": false,
+  "description": "Reusable case and strength selection. Execution and disclosure require separate flags.",
+  "properties": {
+    "entry_id": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Entry Id",
+      "type": "string"
+    },
+    "strength": {
+      "anyOf": [
+        {
+          "maximum": 16,
+          "minimum": -16,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Strength"
+    },
+    "positions": {
+      "items": {
+        "maximum": 10000,
+        "minimum": 1,
+        "type": "integer"
+      },
+      "maxItems": 12,
+      "title": "Positions",
+      "type": "array"
+    }
+  },
+  "required": [
+    "entry_id"
+  ],
+  "title": "InvestigationRequest",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

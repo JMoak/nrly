@@ -154,6 +154,30 @@ def test_teacher_forcing_matches_native_causal_logits_and_restores(hf_spec: Mode
         backend.verify_base_unchanged()
 
 
+def test_eos_mass_uses_extra_row_and_all_distinct_stop_ids(hf_spec: ModelSpec) -> None:
+    case = CaseSpec(id="probe", input="hello world", continuation="yes no")
+    assert "measure_eos" not in DiagnosticSpec().model_dump()
+    with load_backend(hf_spec) as backend:
+        backend.model.generation_config.eos_token_id = [1, 2, 1]
+        with torch.inference_mode():
+            native = backend.model(input_ids=torch.tensor([[3, 4, 5, 6]])).logits
+            expected = native[0, -1].float().softmax(-1)[[1, 2]].sum().item()
+        spec = DiagnosticSpec(measure_eos=True, top_k=0)
+        args = (case, ProgramSpec(), [], GenerationSpec())
+        result = backend.run_case(*args, spec).diagnostics
+        assert result is not None
+        assert result.eos_probability == pytest.approx(expected)
+        plain = backend.run_case(*args, DiagnosticSpec(top_k=0)).diagnostics
+        assert plain is not None
+        assert result.model_dump(exclude={"eos_probability"}) == plain.model_dump()
+        with pytest.raises(NrlyError, match="budget"):
+            backend.run_case(*args, DiagnosticSpec(measure_eos=True, max_logits_elements=18))
+        backend.model.generation_config.eos_token_id = []
+        with pytest.raises(NrlyError, match="sequence IDs"):
+            backend.run_case(*args, spec)
+        backend.verify_base_unchanged()
+
+
 def test_token_position_input_capture_matches_native_activation(hf_spec: ModelSpec) -> None:
     with load_backend(hf_spec) as backend:
         module = backend.model.get_submodule("transformer.h.0.mlp.c_proj")
