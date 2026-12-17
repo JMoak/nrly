@@ -1,0 +1,488 @@
+{
+  "$defs": {
+    "Comparison": {
+      "additionalProperties": false,
+      "properties": {
+        "edit_only": {
+          "minimum": 0,
+          "title": "Edit Only",
+          "type": "integer"
+        },
+        "alternative_only": {
+          "minimum": 0,
+          "title": "Alternative Only",
+          "type": "integer"
+        },
+        "both": {
+          "minimum": 0,
+          "title": "Both",
+          "type": "integer"
+        },
+        "neither": {
+          "minimum": 0,
+          "title": "Neither",
+          "type": "integer"
+        },
+        "net_gain": {
+          "maximum": 1,
+          "minimum": -1,
+          "title": "Net Gain",
+          "type": "number"
+        },
+        "unique_edit_wins": {
+          "minimum": 0,
+          "title": "Unique Edit Wins",
+          "type": "integer"
+        },
+        "unique_positions": {
+          "items": {
+            "type": "integer"
+          },
+          "maxItems": 12,
+          "title": "Unique Positions",
+          "type": "array"
+        }
+      },
+      "required": [
+        "edit_only",
+        "alternative_only",
+        "both",
+        "neither",
+        "net_gain",
+        "unique_edit_wins",
+        "unique_positions"
+      ],
+      "title": "Comparison",
+      "type": "object"
+    },
+    "DiscoveryRule": {
+      "additionalProperties": false,
+      "description": "Observed development thresholds for choosing what to test next, not confidence.",
+      "properties": {
+        "schema_version": {
+          "const": "nrly-discovery/1",
+          "default": "nrly-discovery/1",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "minimum_target_gain": {
+          "default": 0.02,
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "title": "Minimum Target Gain",
+          "type": "number"
+        },
+        "maximum_new_failure_rate": {
+          "default": 0.02,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Maximum New Failure Rate",
+          "type": "number"
+        }
+      },
+      "title": "DiscoveryRule",
+      "type": "object"
+    },
+    "Hash": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "Method": {
+      "enum": [
+        "original",
+        "prompt",
+        "edit",
+        "random-direction"
+      ],
+      "type": "string"
+    },
+    "PromptScope": {
+      "enum": [
+        "all",
+        "multiple_choice"
+      ],
+      "type": "string"
+    },
+    "Result": {
+      "additionalProperties": false,
+      "properties": {
+        "strategy": {
+          "$ref": "#/$defs/Strategy"
+        },
+        "target_passes": {
+          "minimum": 0,
+          "title": "Target Passes",
+          "type": "integer"
+        },
+        "target_observations": {
+          "exclusiveMinimum": 0,
+          "title": "Target Observations",
+          "type": "integer"
+        },
+        "regression_passes": {
+          "minimum": 0,
+          "title": "Regression Passes",
+          "type": "integer"
+        },
+        "regression_observations": {
+          "exclusiveMinimum": 0,
+          "title": "Regression Observations",
+          "type": "integer"
+        },
+        "newly_broken_cases": {
+          "minimum": 0,
+          "title": "Newly Broken Cases",
+          "type": "integer"
+        },
+        "regression_cases": {
+          "exclusiveMinimum": 0,
+          "title": "Regression Cases",
+          "type": "integer"
+        },
+        "eligible": {
+          "title": "Eligible",
+          "type": "boolean"
+        },
+        "generated_tokens": {
+          "minimum": 0,
+          "title": "Generated Tokens",
+          "type": "integer"
+        },
+        "truncated": {
+          "minimum": 0,
+          "title": "Truncated",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "strategy",
+        "target_passes",
+        "target_observations",
+        "regression_passes",
+        "regression_observations",
+        "newly_broken_cases",
+        "regression_cases",
+        "eligible",
+        "generated_tokens",
+        "truncated"
+      ],
+      "title": "Result",
+      "type": "object"
+    },
+    "SearchPlan": {
+      "additionalProperties": false,
+      "properties": {
+        "request_digest": {
+          "$ref": "#/$defs/Hash"
+        },
+        "rule": {
+          "$ref": "#/$defs/DiscoveryRule"
+        },
+        "prompt_scope": {
+          "$ref": "#/$defs/PromptScope",
+          "default": "all"
+        },
+        "allow_formatter": {
+          "title": "Allow Formatter",
+          "type": "boolean"
+        },
+        "seeds": {
+          "items": {
+            "maximum": 4294967295,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "maxItems": 32,
+          "minItems": 1,
+          "title": "Seeds",
+          "type": "array"
+        },
+        "discovery_cases": {
+          "maximum": 10000,
+          "minimum": 4,
+          "title": "Discovery Cases",
+          "type": "integer"
+        },
+        "validation_cases": {
+          "maximum": 10000,
+          "minimum": 4,
+          "title": "Validation Cases",
+          "type": "integer"
+        },
+        "sites": {
+          "maximum": 64,
+          "minimum": 1,
+          "title": "Sites",
+          "type": "integer"
+        },
+        "strengths": {
+          "items": {
+            "maximum": 16,
+            "minimum": -16,
+            "type": "number"
+          },
+          "maxItems": 32,
+          "minItems": 1,
+          "title": "Strengths",
+          "type": "array"
+        },
+        "contrast_forwards": {
+          "maximum": 4096,
+          "minimum": 8,
+          "title": "Contrast Forwards",
+          "type": "integer"
+        },
+        "discovery_runs": {
+          "exclusiveMinimum": 0,
+          "maximum": 128,
+          "title": "Discovery Runs",
+          "type": "integer"
+        },
+        "validation_runs": {
+          "exclusiveMinimum": 0,
+          "maximum": 128,
+          "title": "Validation Runs",
+          "type": "integer"
+        },
+        "generation_runs": {
+          "exclusiveMinimum": 0,
+          "maximum": 128,
+          "title": "Generation Runs",
+          "type": "integer"
+        },
+        "case_executions": {
+          "exclusiveMinimum": 0,
+          "maximum": 50000,
+          "title": "Case Executions",
+          "type": "integer"
+        },
+        "generation_token_ceiling": {
+          "exclusiveMinimum": 0,
+          "title": "Generation Token Ceiling",
+          "type": "integer"
+        },
+        "generation_wall_limit_seconds": {
+          "exclusiveMinimum": 0,
+          "title": "Generation Wall Limit Seconds",
+          "type": "number"
+        },
+        "scope": {
+          "const": "development_only",
+          "default": "development_only",
+          "title": "Scope",
+          "type": "string"
+        }
+      },
+      "required": [
+        "request_digest",
+        "rule",
+        "allow_formatter",
+        "seeds",
+        "discovery_cases",
+        "validation_cases",
+        "sites",
+        "strengths",
+        "contrast_forwards",
+        "discovery_runs",
+        "validation_runs",
+        "generation_runs",
+        "case_executions",
+        "generation_token_ceiling",
+        "generation_wall_limit_seconds"
+      ],
+      "title": "SearchPlan",
+      "type": "object"
+    },
+    "Selection": {
+      "additionalProperties": false,
+      "properties": {
+        "request_digest": {
+          "$ref": "#/$defs/Hash"
+        },
+        "runtime_fingerprint": {
+          "$ref": "#/$defs/Hash"
+        },
+        "activation_site": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Activation Site",
+          "type": "string"
+        },
+        "edit": {
+          "$ref": "#/$defs/Strategy"
+        },
+        "alternative": {
+          "$ref": "#/$defs/Strategy"
+        },
+        "discovery": {
+          "items": {
+            "$ref": "#/$defs/Result"
+          },
+          "maxItems": 132,
+          "minItems": 3,
+          "title": "Discovery",
+          "type": "array"
+        },
+        "paired": {
+          "$ref": "#/$defs/Comparison"
+        },
+        "discovery_runs": {
+          "items": {
+            "$ref": "#/$defs/Hash"
+          },
+          "maxItems": 128,
+          "title": "Discovery Runs",
+          "type": "array"
+        },
+        "dial_entries": {
+          "additionalProperties": {
+            "$ref": "#/$defs/Hash"
+          },
+          "maxProperties": 64,
+          "title": "Dial Entries",
+          "type": "object"
+        }
+      },
+      "required": [
+        "request_digest",
+        "runtime_fingerprint",
+        "activation_site",
+        "edit",
+        "alternative",
+        "discovery",
+        "paired",
+        "discovery_runs",
+        "dial_entries"
+      ],
+      "title": "Selection",
+      "type": "object"
+    },
+    "Strategy": {
+      "additionalProperties": false,
+      "properties": {
+        "method": {
+          "$ref": "#/$defs/Method"
+        },
+        "parameter": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Parameter"
+        },
+        "strength": {
+          "anyOf": [
+            {
+              "maximum": 16,
+              "minimum": -16,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Strength"
+        },
+        "formatted": {
+          "default": false,
+          "title": "Formatted",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "method"
+      ],
+      "title": "Strategy",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "nrly-search/1",
+      "default": "nrly-search/1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "evidence": {
+      "const": "exploratory_development",
+      "default": "exploratory_development",
+      "title": "Evidence",
+      "type": "string"
+    },
+    "plan": {
+      "$ref": "#/$defs/SearchPlan"
+    },
+    "selection": {
+      "$ref": "#/$defs/Selection"
+    },
+    "selection_digest": {
+      "$ref": "#/$defs/Hash"
+    },
+    "validation": {
+      "items": {
+        "$ref": "#/$defs/Result"
+      },
+      "maxItems": 10,
+      "minItems": 4,
+      "title": "Validation",
+      "type": "array"
+    },
+    "paired": {
+      "$ref": "#/$defs/Comparison"
+    },
+    "validation_runs": {
+      "items": {
+        "$ref": "#/$defs/Hash"
+      },
+      "maxItems": 128,
+      "title": "Validation Runs",
+      "type": "array"
+    },
+    "advice": {
+      "enum": [
+        "test_edit",
+        "test_alternative",
+        "keep_original"
+      ],
+      "title": "Advice",
+      "type": "string"
+    },
+    "reasons": {
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 8,
+      "minItems": 1,
+      "title": "Reasons",
+      "type": "array"
+    },
+    "interpretation": {
+      "default": "One edit and one alternative were frozen before validation. These are development observations, not a held-out verdict. Repeated seeds share cases.",
+      "maxLength": 300,
+      "title": "Interpretation",
+      "type": "string"
+    }
+  },
+  "required": [
+    "plan",
+    "selection",
+    "selection_digest",
+    "validation",
+    "paired",
+    "validation_runs",
+    "advice",
+    "reasons"
+  ],
+  "title": "SearchResult",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

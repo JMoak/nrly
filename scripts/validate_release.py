@@ -65,6 +65,17 @@ if (
     or "Expected text lost" not in Path("investigation.html").read_text(encoding="utf-8")
 ):
     raise RuntimeError("installed wheel could not investigate the bundled example offline")
+search = io.StringIO()
+with contextlib.redirect_stdout(search):
+    status = execute(parser().parse_args([
+        "--root", "unused", "lever", "search", "--example", "--case", "7",
+    ]))
+if (
+    status or Path("unused").exists()
+    or [answer["passed"] for answer in json.loads(search.getvalue())["answers"]]
+    != [False, False, True, False]
+):
+    raise RuntimeError("installed wheel could not inspect the bundled search offline")
 case = CaseSpec(id="sum", input="[2,4]", expected="6", scorer="numeric")
 base = ExperimentSpec(name="installed wheel original", cases=[case])
 with Runner(Path("runs")) as runner:
@@ -95,6 +106,7 @@ print(json.dumps({
     "version": nrly.__version__, "module": str(module), "outside_checkout": True,
     "offline_example_verified": True,
     "offline_investigation_verified": True,
+    "offline_search_verified": True,
     "scope": "engineering_fixture", "outputs": [run.samples[0].output for run in runs],
     "run_ids": [run.id for run in runs], "base_fingerprint": original.model_identity.fingerprint,
     "changed_elements": changes[0].changed_elements,

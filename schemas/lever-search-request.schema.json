@@ -1,0 +1,714 @@
+{
+  "$defs": {
+    "BudgetSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "wall_seconds": {
+          "default": 120,
+          "exclusiveMinimum": 0,
+          "maximum": 86400,
+          "title": "Wall Seconds",
+          "type": "number"
+        },
+        "max_cases": {
+          "default": 100,
+          "maximum": 10000,
+          "minimum": 1,
+          "title": "Max Cases",
+          "type": "integer"
+        },
+        "max_output_tokens": {
+          "default": 4096,
+          "maximum": 1000000,
+          "minimum": 1,
+          "title": "Max Output Tokens",
+          "type": "integer"
+        },
+        "max_capture_bytes": {
+          "default": 262144,
+          "maximum": 100000000,
+          "minimum": 0,
+          "title": "Max Capture Bytes",
+          "type": "integer"
+        }
+      },
+      "title": "BudgetSpec",
+      "type": "object"
+    },
+    "CaseSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "maxLength": 120,
+          "minLength": 1,
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "input": {
+          "anyOf": [
+            {
+              "maxLength": 100000,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Input"
+        },
+        "expected": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Expected"
+        },
+        "scorer": {
+          "default": "exact",
+          "enum": [
+            "exact",
+            "numeric",
+            "final_number"
+          ],
+          "title": "Scorer",
+          "type": "string"
+        },
+        "tolerance": {
+          "default": 1e-06,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Tolerance",
+          "type": "number"
+        },
+        "split": {
+          "default": "discovery",
+          "enum": [
+            "discovery",
+            "validation",
+            "test"
+          ],
+          "title": "Split",
+          "type": "string"
+        },
+        "role": {
+          "default": "target",
+          "enum": [
+            "target",
+            "regression"
+          ],
+          "title": "Role",
+          "type": "string"
+        },
+        "messages": {
+          "items": {
+            "$ref": "#/$defs/ChatMessage"
+          },
+          "maxItems": 128,
+          "title": "Messages",
+          "type": "array"
+        },
+        "continuation": {
+          "anyOf": [
+            {
+              "maxLength": 100000,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Continuation"
+        },
+        "group": {
+          "anyOf": [
+            {
+              "maxLength": 120,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Group"
+        },
+        "adapter": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TaskAdapterSpec"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "title": "CaseSpec",
+      "type": "object"
+    },
+    "ChatMessage": {
+      "additionalProperties": false,
+      "properties": {
+        "role": {
+          "enum": [
+            "system",
+            "user",
+            "assistant"
+          ],
+          "title": "Role",
+          "type": "string"
+        },
+        "content": {
+          "maxLength": 100000,
+          "minLength": 1,
+          "title": "Content",
+          "type": "string"
+        }
+      },
+      "required": [
+        "role",
+        "content"
+      ],
+      "title": "ChatMessage",
+      "type": "object"
+    },
+    "DialRequest": {
+      "additionalProperties": false,
+      "properties": {
+        "model": {
+          "$ref": "#/$defs/ModelSpec"
+        },
+        "cases": {
+          "items": {
+            "$ref": "#/$defs/CaseSpec"
+          },
+          "maxItems": 10000,
+          "minItems": 2,
+          "title": "Cases",
+          "type": "array"
+        },
+        "strengths": {
+          "items": {
+            "type": "number"
+          },
+          "maxItems": 32,
+          "minItems": 1,
+          "title": "Strengths",
+          "type": "array"
+        },
+        "generation": {
+          "$ref": "#/$defs/GenerationSpec"
+        },
+        "seeds": {
+          "items": {
+            "type": "integer"
+          },
+          "maxItems": 32,
+          "minItems": 1,
+          "title": "Seeds",
+          "type": "array"
+        },
+        "rule": {
+          "$ref": "#/$defs/InferenceRule"
+        },
+        "discovery": {
+          "$ref": "#/$defs/DiscoveryRule"
+        },
+        "truncation": {
+          "default": "unscored",
+          "enum": [
+            "unscored",
+            "fail"
+          ],
+          "title": "Truncation",
+          "type": "string"
+        },
+        "budget": {
+          "$ref": "#/$defs/BudgetSpec"
+        }
+      },
+      "required": [
+        "model",
+        "cases",
+        "strengths",
+        "seeds"
+      ],
+      "title": "DialRequest",
+      "type": "object"
+    },
+    "DiscoveryRule": {
+      "additionalProperties": false,
+      "description": "Observed development thresholds for choosing what to test next, not confidence.",
+      "properties": {
+        "schema_version": {
+          "const": "nrly-discovery/1",
+          "default": "nrly-discovery/1",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "minimum_target_gain": {
+          "default": 0.02,
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "title": "Minimum Target Gain",
+          "type": "number"
+        },
+        "maximum_new_failure_rate": {
+          "default": 0.02,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Maximum New Failure Rate",
+          "type": "number"
+        }
+      },
+      "title": "DiscoveryRule",
+      "type": "object"
+    },
+    "GenerationSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "max_new_tokens": {
+          "default": 32,
+          "maximum": 32768,
+          "minimum": 1,
+          "title": "Max New Tokens",
+          "type": "integer"
+        },
+        "temperature": {
+          "default": 0.0,
+          "maximum": 2,
+          "minimum": 0,
+          "title": "Temperature",
+          "type": "number"
+        },
+        "seed": {
+          "default": 0,
+          "maximum": 4294967295,
+          "minimum": 0,
+          "title": "Seed",
+          "type": "integer"
+        },
+        "enable_thinking": {
+          "default": false,
+          "title": "Enable Thinking",
+          "type": "boolean"
+        },
+        "top_p": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "maximum": 1,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Top P"
+        },
+        "top_k": {
+          "anyOf": [
+            {
+              "maximum": 1000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Top K"
+        },
+        "min_new_tokens": {
+          "anyOf": [
+            {
+              "maximum": 32768,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Min New Tokens"
+        },
+        "repetition_penalty": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "maximum": 10,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Repetition Penalty"
+        }
+      },
+      "title": "GenerationSpec",
+      "type": "object"
+    },
+    "InferenceRule": {
+      "additionalProperties": false,
+      "description": "Registered inference over independent cases; seed repeats remain nested.\n\nVersion 2 uses finite-sample empirical Bernstein bounds with simultaneous coverage\nacross registered reference/role pairs. Version 1 preserves historical bootstrap\nsemantics for replay. Resamples and bootstrap_seed apply only to version 1.\nNeither version verifies the sampling assumption or permits optional stopping.",
+      "properties": {
+        "schema_version": {
+          "default": "nrly-inference/2",
+          "enum": [
+            "nrly-inference/1",
+            "nrly-inference/2"
+          ],
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "alpha": {
+          "default": 0.05,
+          "exclusiveMinimum": 0,
+          "maximum": 0.2,
+          "title": "Alpha",
+          "type": "number"
+        },
+        "regression_margin": {
+          "default": 0.02,
+          "maximum": 0.5,
+          "minimum": 0,
+          "title": "Regression Margin",
+          "type": "number"
+        },
+        "resamples": {
+          "default": 10000,
+          "maximum": 100000,
+          "minimum": 1000,
+          "title": "Resamples",
+          "type": "integer"
+        },
+        "bootstrap_seed": {
+          "default": 0,
+          "maximum": 4294967295,
+          "minimum": 0,
+          "title": "Bootstrap Seed",
+          "type": "integer"
+        }
+      },
+      "title": "InferenceRule",
+      "type": "object"
+    },
+    "LeverSite": {
+      "additionalProperties": false,
+      "description": "One edited tensor and the module whose activation carries the direction.",
+      "properties": {
+        "parameter": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Parameter",
+          "type": "string"
+        },
+        "module": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Module",
+          "type": "string"
+        },
+        "side": {
+          "default": "output",
+          "enum": [
+            "output",
+            "input"
+          ],
+          "title": "Side",
+          "type": "string"
+        },
+        "layer": {
+          "anyOf": [
+            {
+              "maximum": 4095,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Layer"
+        }
+      },
+      "required": [
+        "parameter",
+        "module"
+      ],
+      "title": "LeverSite",
+      "type": "object"
+    },
+    "ModelSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "backend": {
+          "default": "tiny",
+          "enum": [
+            "tiny",
+            "huggingface"
+          ],
+          "title": "Backend",
+          "type": "string"
+        },
+        "model_id": {
+          "default": "nrly/tiny-sum-v1",
+          "title": "Model Id",
+          "type": "string"
+        },
+        "revision": {
+          "default": "1",
+          "title": "Revision",
+          "type": "string"
+        },
+        "device": {
+          "default": "cpu",
+          "enum": [
+            "cpu",
+            "cuda",
+            "auto"
+          ],
+          "title": "Device",
+          "type": "string"
+        },
+        "dtype": {
+          "default": "float32",
+          "enum": [
+            "float32",
+            "float16",
+            "bfloat16"
+          ],
+          "title": "Dtype",
+          "type": "string"
+        },
+        "local_files_only": {
+          "default": true,
+          "title": "Local Files Only",
+          "type": "boolean"
+        }
+      },
+      "title": "ModelSpec",
+      "type": "object"
+    },
+    "PromptScope": {
+      "enum": [
+        "all",
+        "multiple_choice"
+      ],
+      "type": "string"
+    },
+    "RecipeSpec": {
+      "additionalProperties": false,
+      "description": "A re-runnable derivation; coordinates expire with a checkpoint, recipes do not.\n\n``positive`` prompts exhibit the behaviour and ``negative`` prompts do not. Even\npositions of each list fit a direction and odd positions score it, so the site is\nnever chosen on the data that produced its direction.",
+      "properties": {
+        "schema_version": {
+          "const": "nrly-recipe/1",
+          "default": "nrly-recipe/1",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "kind": {
+          "const": "difference_of_means",
+          "default": "difference_of_means",
+          "title": "Kind",
+          "type": "string"
+        },
+        "behavior": {
+          "pattern": "^[a-z0-9][a-z0-9._+-]{1,79}$",
+          "title": "Behavior",
+          "type": "string"
+        },
+        "positive": {
+          "items": {
+            "$ref": "#/$defs/CaseSpec"
+          },
+          "maxItems": 2048,
+          "minItems": 4,
+          "title": "Positive",
+          "type": "array"
+        },
+        "negative": {
+          "items": {
+            "$ref": "#/$defs/CaseSpec"
+          },
+          "maxItems": 2048,
+          "minItems": 4,
+          "title": "Negative",
+          "type": "array"
+        },
+        "sites": {
+          "items": {
+            "$ref": "#/$defs/LeverSite"
+          },
+          "maxItems": 64,
+          "minItems": 1,
+          "title": "Sites",
+          "type": "array"
+        },
+        "selection": {
+          "const": "held_out_separation",
+          "default": "held_out_separation",
+          "title": "Selection",
+          "type": "string"
+        },
+        "position": {
+          "const": "last_prompt_token",
+          "default": "last_prompt_token",
+          "title": "Position",
+          "type": "string"
+        },
+        "enable_thinking": {
+          "default": false,
+          "title": "Enable Thinking",
+          "type": "boolean"
+        },
+        "edit": {
+          "const": "remove_output_direction",
+          "default": "remove_output_direction",
+          "title": "Edit",
+          "type": "string"
+        }
+      },
+      "required": [
+        "behavior",
+        "positive",
+        "negative",
+        "sites"
+      ],
+      "title": "RecipeSpec",
+      "type": "object"
+    },
+    "TaskAdapterSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "nrly-tasks/1",
+          "default": "nrly-tasks/1",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "multiple_choice",
+            "json",
+            "instruction_constraints"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "choices": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 26,
+          "title": "Choices",
+          "type": "array"
+        },
+        "required": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 16,
+          "title": "Required",
+          "type": "array"
+        },
+        "forbidden": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 16,
+          "title": "Forbidden",
+          "type": "array"
+        },
+        "max_chars": {
+          "anyOf": [
+            {
+              "maximum": 1000000,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Max Chars"
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "title": "TaskAdapterSpec",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "nrly-search-request/1",
+      "default": "nrly-search-request/1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "recipe": {
+      "$ref": "#/$defs/RecipeSpec"
+    },
+    "dial": {
+      "$ref": "#/$defs/DialRequest"
+    },
+    "validation": {
+      "items": {
+        "$ref": "#/$defs/CaseSpec"
+      },
+      "maxItems": 10000,
+      "minItems": 4,
+      "title": "Validation",
+      "type": "array"
+    },
+    "prompt_suffix": {
+      "default": " Reply with the answer only, no other words.",
+      "maxLength": 4096,
+      "minLength": 1,
+      "title": "Prompt Suffix",
+      "type": "string"
+    },
+    "prompt_scope": {
+      "$ref": "#/$defs/PromptScope",
+      "default": "all"
+    },
+    "allow_formatter": {
+      "default": true,
+      "title": "Allow Formatter",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "recipe",
+    "dial",
+    "validation"
+  ],
+  "title": "SearchRequest",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

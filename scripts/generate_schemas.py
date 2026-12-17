@@ -32,6 +32,7 @@ from nrly.lever_assessment import LeverAssessment
 from nrly.lever_contracts import Dial, LeverEntry, RecipeSpec
 from nrly.lever_planning import LeverExecutionPlan
 from nrly.lineage import EditRevision, SequentialReport
+from nrly.search import SearchRequest, SearchResult
 from nrly.study_contracts import (
     AttemptRecord,
     CandidateSpec,
@@ -67,6 +68,8 @@ SCHEMAS: dict[str, type[BaseModel]] = {
     "recipe": RecipeSpec,
     "lever-derive-request": DeriveRequest,
     "lever-dial-request": DialRequest,
+    "lever-search-request": SearchRequest,
+    "lever-search": SearchResult,
     "lever-referee-request": RefereeRequest,
     "lever-legend-request": LegendRequest,
     "sequential-report": SequentialReport,

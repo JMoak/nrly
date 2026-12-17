@@ -44,6 +44,23 @@ def register_lever_commands(commands: Any) -> None:
     actions = lever.add_subparsers(dest="lever_command", required=True)
     derive = actions.add_parser("derive", help="run a recipe and pencil the result on the map")
     derive.add_argument("request", type=Path)
+    search = actions.add_parser(
+        "search", help="test candidate sites against simpler options on two development splits"
+    )
+    source = search.add_mutually_exclusive_group(required=True)
+    source.add_argument("request", nargs="?", type=Path, help="lever-search-request JSON")
+    source.add_argument("--example", action="store_true", help="inspect the recorded Qwen search")
+    mode = search.add_mutually_exclusive_group()
+    mode.add_argument("--dry-run", action="store_true", help="price the search without a model")
+    mode.add_argument(
+        "--verify", metavar="SELECTION_DIGEST", help="re-score the original local runs offline"
+    )
+    view = search.add_mutually_exclusive_group()
+    view.add_argument("--full", action="store_true", help="return the complete search evidence")
+    view.add_argument(
+        "--case", type=int, metavar="POSITION",
+        help="show one validation prompt and raw outputs with --verify or --example"
+    )
     dial = actions.add_parser("dial", help="measure strengths on development cases")
     dial.add_argument("entry")
     dial.add_argument("request", type=Path)
@@ -209,6 +226,10 @@ def execute_lever_command(args: argparse.Namespace) -> tuple[Any, int]:
     )
 
     action = args.lever_command
+    if action == "search":
+        from nrly.search_cli import execute_search
+
+        return execute_search(args), 0
     if action == "explore":
         return _explore(args), 0
     if action == "influence":

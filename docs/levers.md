@@ -24,6 +24,7 @@ produced it.
 | Step | Command | What it does | Evidence it produces |
 | --- | --- | --- | --- |
 | Derive | `nrly lever derive REQUEST` | Runs a recipe in this process on the loaded model and pencils the result | A direction artifact, a score for every candidate site, and matched controls |
+| Search | `nrly lever search REQUEST` | Measures generated answers for every site, then checks one edit against simpler options on fresh cases | [Paired development results](search.md) and a local dial per site |
 | Dial | `nrly lever dial ENTRY REQUEST` | Runs the edit at each strength on development cases through the ordinary isolated runner | Exploratory dose-response; nominates one strength or none |
 | Explore | `nrly lever explore ENTRY --page review.html` | Switches discovery thresholds on the same measurements | A read-only comparison of suggestions |
 | Influence | `nrly lever influence ENTRY` | Recomputes the suggestion while omitting one development case at a time | Local sensitivity to individual cases |

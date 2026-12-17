@@ -137,6 +137,8 @@ def parser() -> argparse.ArgumentParser:
             "investigation-request",
             "lever-derive-request",
             "lever-dial-request",
+            "lever-search-request",
+            "lever-search",
             "lever-referee-request",
             "lever-legend-request",
         ],
@@ -257,6 +259,7 @@ def execute(args: argparse.Namespace) -> int:
         from nrly.lever_contracts import Dial, LeverEntry, RecipeSpec
         from nrly.lever_planning import LeverExecutionPlan
         from nrly.lineage import EditRevision
+        from nrly.search import SearchRequest, SearchResult
         from nrly.study_contracts import ComparatorSpec
 
         models: dict[str, type[BaseModel]] = {
@@ -272,6 +275,8 @@ def execute(args: argparse.Namespace) -> int:
             "recipe": RecipeSpec,
             "lever-derive-request": DeriveRequest,
             "lever-dial-request": DialRequest,
+            "lever-search-request": SearchRequest,
+            "lever-search": SearchResult,
             "lever-referee-request": RefereeRequest,
             "lever-legend-request": LegendRequest,
             "decision-experiment": DecisionExperiment,

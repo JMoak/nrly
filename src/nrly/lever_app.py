@@ -16,7 +16,7 @@ import os
 from collections.abc import Sequence
 from contextlib import ExitStack
 from pathlib import Path
-from typing import Any, Literal
+from typing import TYPE_CHECKING, Any, Literal
 
 from pydantic import Field, model_validator
 
@@ -37,7 +37,14 @@ from nrly.contracts import (
     digest,
 )
 from nrly.evaluation import EvaluationReport, evaluate_run
-from nrly.lever_contracts import DiscoveryRule, LeverEntry, RecipeSpec, operations_digest
+from nrly.lever_contracts import (
+    Derivation,
+    Dial,
+    DiscoveryRule,
+    LeverEntry,
+    RecipeSpec,
+    operations_digest,
+)
 from nrly.levers import LeverMap, build_dial, pencil, verdict_from_study
 from nrly.runner import Runner
 from nrly.study_contracts import (
@@ -47,6 +54,10 @@ from nrly.study_contracts import (
     StudyBudget,
     StudySpec,
 )
+
+if TYPE_CHECKING:
+    from nrly.backends.torch_backend import TorchBackend
+    from nrly.dial_reuse import RunReference
 
 _LINEAR = {"weight_low_rank", "weight_add", "weight_sparse_add"}
 _NAME = r"^[a-z0-9][a-z0-9-]{0,63}$"
@@ -218,8 +229,7 @@ def derive_lever(
     if model_cache is not None:
         os.environ["HF_HOME"] = str(model_cache.resolve())
     from nrly.backends.huggingface import HuggingFaceBackend
-    from nrly.controls import random_orthogonal_direction
-    from nrly.recipes import backend_activations, compile_removal, derive
+    from nrly.recipes import backend_activations, derive
 
     levers = lever_map(root)
     with HuggingFaceBackend(request.model) as backend:
@@ -229,24 +239,45 @@ def derive_lever(
             backend.identity,
             levers.tensors,
         )
-        direction = levers.tensors.get(derivation.direction)
-        weights = backend.read_parameter(derivation.chosen.parameter)
-        unit = compile_removal(derivation.chosen, weights, direction, 1.0)
-        controls = {
-            "random-direction": compile_removal(
-                derivation.chosen,
-                weights,
-                random_orthogonal_direction(direction, request.control_seed),
-                1.0,
-            )
-        }
-        others = [score for score in derivation.scores if score.site != derivation.chosen]
-        if others:
-            # The same direction removed where it separated the prompts least.
-            weakest = min(others, key=lambda score: score.separation).site
-            elsewhere = backend.read_parameter(weakest.parameter)
-            if elsewhere.shape[0] == direction.size:
-                controls["wrong-site"] = compile_removal(weakest, elsewhere, direction, 1.0)
+        entry, plan = register_direction(root, backend, derivation, request.control_seed)
+    return {
+        "entry_id": entry.id,
+        "name": entry.name,
+        "status": entry.status,
+        "chosen_site": derivation.chosen.model_dump(mode="json"),
+        "scores": [score.model_dump(mode="json") for score in derivation.scores],
+        "controls": sorted(plan.controls),
+        "runtime_fingerprint": derivation.runtime_fingerprint,
+    }
+
+
+def register_direction(
+    root: Path, backend: TorchBackend, derivation: Derivation, control_seed: int,
+) -> tuple[LeverEntry, LeverPlan]:
+    """Compile one measured direction and its controls on the same verified base."""
+    from nrly.controls import random_orthogonal_direction
+    from nrly.recipes import compile_removal
+
+    if derivation.runtime_fingerprint != backend.identity.fingerprint:
+        raise NrlyError("base_mismatch", "direction and loaded model have different runtimes")
+    levers = lever_map(root)
+    direction = levers.tensors.get(derivation.direction)
+    weights = backend.read_parameter(derivation.chosen.parameter)
+    unit = compile_removal(derivation.chosen, weights, direction, 1.0)
+    controls = {
+        "random-direction": compile_removal(
+            derivation.chosen,
+            weights,
+            random_orthogonal_direction(direction, control_seed),
+            1.0,
+        )
+    }
+    others = [score for score in derivation.scores if score.site != derivation.chosen]
+    if others:
+        weakest = min(others, key=lambda score: score.separation).site
+        elsewhere = backend.read_parameter(weakest.parameter)
+        if elsewhere.shape[0] == direction.size:
+            controls["wrong-site"] = compile_removal(weakest, elsewhere, direction, 1.0)
     entry = levers.add(pencil(derivation))
     plan = LeverPlan(
         entry_id=entry.id, base=entry.base, unit_operations=unit, controls=controls
@@ -254,15 +285,7 @@ def derive_lever(
     write_immutable(
         root / "levers" / "plans", f"{entry.id}.json", canonical_json(plan).encode("utf-8")
     )
-    return {
-        "entry_id": entry.id,
-        "name": entry.name,
-        "status": entry.status,
-        "chosen_site": derivation.chosen.model_dump(mode="json"),
-        "scores": [score.model_dump(mode="json") for score in derivation.scores],
-        "controls": sorted(controls),
-        "runtime_fingerprint": derivation.runtime_fingerprint,
-    }
+    return entry, plan
 
 
 def dial_lever(
@@ -275,7 +298,6 @@ def dial_lever(
         dial_experiment,
         dial_report,
         prepare_reuse,
-        save_receipt,
     )
     from nrly.lever_planning import plan_dial
 
@@ -363,6 +385,31 @@ def dial_lever(
                 f"Inspect run {failed[0]['run_id']} and retry from the previous entry.",
             )
         raise NrlyError("dial_incomplete", "no tested strength completed; see the run store")
+    revised, dial = record_dial(root, entry, plan, request, identity, baseline, points, refs)
+    return {
+        "entry_id": revised.id,
+        "previous_entry_id": entry.id,
+        "status": revised.status,
+        "evidence": dial.evidence,
+        "discovery": dial.discovery.model_dump(mode="json") if dial.discovery else None,
+        "nominated": dial.nominated,
+        "window": dial.window.model_dump(mode="json") if dial.window else None,
+        "points": [point.model_dump(mode="json") for point in dial.points],
+        "failed": failed,
+        "work_plan": work.model_dump(mode="json"),
+        **({"reuse": preview} if preview is not None else {}),
+    }
+
+
+def record_dial(
+    root: Path, entry: LeverEntry, plan: LeverPlan, request: DialRequest,
+    identity: ModelIdentity, baseline: list[EvaluationReport],
+    points: dict[float, tuple[str, list[EvaluationReport]]],
+    refs: dict[tuple[float | None, int], RunReference],
+) -> tuple[LeverEntry, Dial]:
+    """Store a standard, independently inspectable dial including its run receipts."""
+    from nrly.dial_reuse import save_receipt
+
     dial = build_dial(
         rule=request.rule,
         truncation=request.truncation,
@@ -381,20 +428,7 @@ def dial_lever(
         if dial.nominated is not None
         else []
     )
-    revised = levers.attach_dial(entry.id, dial, nominated)
-    return {
-        "entry_id": revised.id,
-        "previous_entry_id": entry.id,
-        "status": revised.status,
-        "evidence": dial.evidence,
-        "discovery": dial.discovery.model_dump(mode="json") if dial.discovery else None,
-        "nominated": dial.nominated,
-        "window": dial.window.model_dump(mode="json") if dial.window else None,
-        "points": [point.model_dump(mode="json") for point in dial.points],
-        "failed": failed,
-        "work_plan": work.model_dump(mode="json"),
-        **({"reuse": preview} if preview is not None else {}),
-    }
+    return lever_map(root).attach_dial(entry.id, dial, nominated), dial
 
 
 def nominate_lever(root: Path, entry_id: str, strength: float) -> dict[str, Any]:

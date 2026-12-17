@@ -11,6 +11,7 @@ from nrly.contracts import CaseSpec, Contract, NrlyError
 from nrly.dial_influence import Development
 from nrly.evaluation import CaseEvaluation, EvaluationReport
 from nrly.evaluation.adapters import score_adapter
+from nrly.formatting import format_choice_output
 
 type Role = Literal["target", "regression"]
 type Signal = Literal[
@@ -86,17 +87,7 @@ def format_choice(case: CaseSpec, output: str) -> str:
     if case.messages and case.messages[-1].role != "user":
         return output
     prompt = case.messages[-1].content if case.messages else case.input or ""
-    text = output.strip()
-    if text in adapter.choices:
-        return output
-    label, separator, value = text.partition(") ")
-    if not separator or label not in adapter.choices or not value.strip():
-        return output
-    # A fragment, repeated option, explanation or conflicting label is ambiguous.
-    matches = [
-        line.strip() for line in prompt.splitlines() if line.strip().startswith(label + ") ")
-    ]
-    return label if matches == [text] else output
+    return format_choice_output(prompt, output, labels=adapter.choices, finished=True)
 
 
 def _formatted(case: CaseSpec, row: CaseEvaluation) -> tuple[bool, bool]:

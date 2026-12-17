@@ -43,6 +43,12 @@ The ambition is a shared experimental language for weight-space programming. Tod
 
 ## First contact
 
+**Find the one answer an edit fixed.** Run `nrly lever search --example`, then
+`nrly lever search --example --case 7`. On a support routing task, Qwen sent an
+unwanted gift to Billing. A prompt and a random edit did the same. The selected
+weight edit chose Returns. It still failed the two-split improvement rule.
+[See the paired results and try your own search](docs/search.md).
+
 **Debug an edit that looks like a win.** Run `nrly investigate --example --page findings.html`
 after installing nrly, then open the file locally. On five newly passing Qwen questions,
 the correct letter already ranked first. The mean probability of stopping after that
@@ -66,6 +72,7 @@ cd nrly
 uv sync --python 3.13 --extra torch
 uv run --no-sync nrly doctor
 uv run --no-sync nrly investigate --example --page findings.html
+uv run --no-sync nrly lever search --example --case 7
 uv run --no-sync nrly lever explore --example --page explorer.html
 uv run --no-sync nrly demo --export .nrly/first-contact
 uv run --no-sync nrly replay .nrly/first-contact

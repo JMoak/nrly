@@ -14,11 +14,8 @@ from nrly.lever_contracts import LeverSite, RecipeSpec
 from nrly.store import read_bundle
 
 
-def test_paired_comparisons_and_tracing_on_a_local_transformer(
-    hf_spec: ModelSpec,
-    tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
+@pytest.fixture
+def tiny_llama(hf_spec: ModelSpec, tmp_path: Path) -> tuple[ModelSpec, RecipeSpec]:
     import transformers
 
     checkpoint = tmp_path / "random"
@@ -42,7 +39,6 @@ def test_paired_comparisons_and_tracing_on_a_local_transformer(
         )
     model.save_pretrained(checkpoint, safe_serialization=True)
     spec = hf_spec.model_copy(update={"model_id": str(checkpoint)})
-    root = tmp_path / "store"
     modules = ["model.layers.0.mlp.down_proj", "model.layers.1.mlp.down_proj"]
     recipe = RecipeSpec(
         behavior="answer",
@@ -56,6 +52,16 @@ def test_paired_comparisons_and_tracing_on_a_local_transformer(
         ],
         sites=[LeverSite(parameter=m + ".weight", module=m) for m in modules],
     )
+    return spec, recipe
+
+
+def test_paired_comparisons_and_tracing_on_a_local_transformer(
+    tiny_llama: tuple[ModelSpec, RecipeSpec],
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    spec, recipe = tiny_llama
+    root = tmp_path / "store"
     origin = derive_lever(root, DeriveRequest(model=spec, recipe=recipe))
     cases = [
         CaseSpec(
@@ -119,3 +125,75 @@ def test_paired_comparisons_and_tracing_on_a_local_transformer(
             assert len(run.samples) == 4
         else:
             assert all(sample.finish_reason == "teacher_forced" for sample in run.samples)
+
+
+def test_search_measures_sites_freezes_then_replays_without_a_model(
+    tiny_llama: tuple[ModelSpec, RecipeSpec],
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from nrly.contracts import NrlyError, canonical_json
+    from nrly.search import SearchRequest
+    from nrly.search_app import inspect_validation, search_levers, verify_search
+
+    spec, recipe = tiny_llama
+    root = tmp_path / "search"
+    discovery = [
+        CaseSpec(id=f"probe-{i}", input=p, expected="yes", role="target" if i < 2 else "regression")
+        for i, p in enumerate(["hello world", "hello", "user", "world"])
+    ]
+    validation = [
+        CaseSpec(
+            id=f"check-{i}",
+            input=p,
+            expected="yes",
+            split="validation",
+            role="target" if i < 2 else "regression",
+        )
+        for i, p in enumerate(["world hello", "hello user", "yes world", "no user"])
+    ]
+    request = SearchRequest(
+        recipe=recipe,
+        validation=validation,
+        prompt_suffix=" user hello",
+        dial=DialRequest(
+            model=spec,
+            cases=discovery,
+            generation=GenerationSpec(max_new_tokens=2),
+            strengths=[1],
+            seeds=[37],
+            truncation="fail",
+        ),
+    )
+    result = search_levers(root, request)
+    assert len(result.selection.dial_entries) == 2
+    assert len(result.selection.discovery_runs) == 4
+    assert len(result.validation_runs) == 4 + int(
+        result.selection.edit.parameter != result.selection.activation_site
+    )
+    assert (
+        "probe-" not in result.model_dump_json() and str(tmp_path) not in result.model_dump_json()
+    )
+    selection = next((root / "searches").glob("*/selection.json"))
+    assert selection.read_bytes() == canonical_json(result.selection).encode()
+    runs = list((root / "runs").iterdir())
+    assert len(runs) == len(result.selection.discovery_runs) + len(result.validation_runs)
+    monkeypatch.setattr(
+        "nrly.search_app.Runner", lambda *a: pytest.fail("verification used a model")
+    )
+    assert verify_search(root, request, result.selection_digest) == result
+    view = inspect_validation(root, request, result.selection_digest, 2)
+    assert view.case == validation[1] and len(view.answers) == len(result.validation_runs)
+    assert [a.strategy for a in view.answers] == [r.strategy for r in result.validation]
+    assert all(a.passed_with_formatter is None for a in view.answers)
+    with pytest.raises(NrlyError, match="Cannot reproduce"):
+        verify_search(
+            root, request.model_copy(update={"prompt_suffix": " changed"}), result.selection_digest
+        )
+    (selection.parent / "run-004.json").write_bytes(
+        (selection.parent / "run-000.json").read_bytes()
+    )
+    with pytest.raises(NrlyError, match="Cannot reproduce"):
+        verify_search(root, request, result.selection_digest)
+    with pytest.raises(NrlyError, match="Cannot reproduce"):
+        inspect_validation(root, request, result.selection_digest, 1)
